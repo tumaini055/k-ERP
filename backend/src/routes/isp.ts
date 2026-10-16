@@ -7,6 +7,17 @@ const router = Router();
 
 router.use(authenticate);
 
+// Add months to a date without JS overflow (e.g. Jan 31 + 1 => Feb 28, not Mar 3)
+const addMonthsSafe = (date: Date, months: number): Date => {
+  const d = new Date(date.getTime());
+  const day = d.getDate();
+  d.setDate(1);
+  d.setMonth(d.getMonth() + months);
+  const lastDay = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  d.setDate(Math.min(day, lastDay));
+  return d;
+};
+
 router.get('/packages', async (req: AuthRequest, res: Response) => {
   try {
     const { type } = req.query;
@@ -268,13 +279,16 @@ router.put('/billing/:id/pay', checkPermission('isp', 'canEdit'), async (req: Au
         .single();
 
       if (sub) {
-        const monthlyPrice = (sub.package as any)?.price || bill.amount;
-        const monthsCovered = Math.max(1, Math.round(bill.amount / monthlyPrice));
-        const fromDate = sub.paid_through_date
-          ? new Date(sub.paid_through_date)
-          : new Date(bill.billing_date || bill.created_at);
-        const newPaidThrough = new Date(fromDate);
-        newPaidThrough.setMonth(newPaidThrough.getMonth() + monthsCovered);
+        const monthlyPrice = Number((sub.package as any)?.price) || Number(bill.amount);
+        const monthsCovered = Math.max(1, Math.round(Number(bill.amount) / monthlyPrice));
+
+        // Extend from the later of current paid-through or today, so the
+        // expire date always lands on a correct future date after payment
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const paidThrough = sub.paid_through_date ? new Date(sub.paid_through_date) : null;
+        const fromDate = paidThrough && paidThrough >= today ? paidThrough : today;
+        const newPaidThrough = addMonthsSafe(fromDate, monthsCovered);
 
         await supabase
           .from('isp_subscribers')
@@ -336,8 +350,7 @@ router.delete('/billing/:id', checkPermission('isp', 'canEdit'), async (req: Aut
         const fromDate = earliestBill
           ? new Date(earliestBill.billing_date || earliestBill.created_at)
           : new Date();
-        const newPaidThrough = new Date(fromDate);
-        newPaidThrough.setMonth(newPaidThrough.getMonth() + monthsCovered);
+        const newPaidThrough = addMonthsSafe(fromDate, monthsCovered);
 
         await supabase
           .from('isp_subscribers')

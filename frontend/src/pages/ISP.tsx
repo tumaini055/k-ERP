@@ -222,6 +222,11 @@ export default function ISP() {
     return 'text-emerald-600 bg-emerald-50 dark:bg-emerald-900/20 dark:text-emerald-400 ring-emerald-200 dark:ring-emerald-800';
   };
 
+  const daysUntil = (dateStr?: string | null): number | null => {
+    if (!dateStr) return null;
+    return Math.ceil((new Date(dateStr).getTime() - new Date().setHours(0, 0, 0, 0)) / 86400000);
+  };
+
   const customerSubCount: Record<string, number> = {};
   for (const sub of subscribers) {
     if (sub.customer_id) customerSubCount[sub.customer_id] = (customerSubCount[sub.customer_id] || 0) + 1;
@@ -443,12 +448,22 @@ export default function ISP() {
     if (!payingBill || !payAmount) return;
     try {
       await dataService.payISPBilling(payingBill.id, { paid_amount: payAmount });
-      toast.success('Payment recorded');
+      toast.success('Payment recorded — expire date extended');
       setShowPayModal(false);
       setPayingBill(null);
       setPayAmount(0);
-      if (selectedSub) loadBilling(selectedSub.id);
+      if (selectedSub) {
+        loadBilling(selectedSub.id);
+        // Refresh subscriber detail so the new expire date shows immediately
+        try {
+          const res = await dataService.getISPSubscribers({ subscriber_code: selectedSub.subscriber_code, limit: 1 });
+          const detail = res.data?.[0];
+          if (detail) setSubDetail(detail);
+        } catch {}
+      }
+      loadData();
       loadStats();
+      loadSubscriptions(subsFilter);
       loadReceipts(receiptsSearch || undefined);
     } catch (error) { toast.error('Failed to record payment'); }
   };
@@ -878,6 +893,7 @@ export default function ISP() {
               <th>Package</th>
               <th>Bandwidth</th>
               <th>Monthly</th>
+              <th>Expires</th>
               <th>Connection</th>
               <th>Status</th>
               <th>Since</th>
@@ -887,17 +903,31 @@ export default function ISP() {
           </thead>
           <tbody>
             {loading ? (
-              <tr><td colSpan={10} className="text-center py-12"><RefreshCw size={20} className="mx-auto animate-spin text-surface-400" /></td></tr>
+              <tr><td colSpan={11} className="text-center py-12"><RefreshCw size={20} className="mx-auto animate-spin text-surface-400" /></td></tr>
             ) : subscribers.length === 0 ? (
-              <tr><td colSpan={10} className="text-center py-12 text-surface-400">No subscribers found</td></tr>
+              <tr><td colSpan={11} className="text-center py-12 text-surface-400">No subscribers found</td></tr>
             ) : (
-              subscribers.map((sub) => (
+              subscribers.map((sub) => {
+                const daysLeft = daysUntil(sub.paid_through_date);
+                return (
                 <tr key={sub.id} className="cursor-pointer" onClick={() => openSubDetail(sub)}>
                   <td className="font-mono text-xs">{sub.subscriber_code}</td>
                   <td className="font-medium">{sub.customer?.company_name || sub.customer?.contact_person || '-'}</td>
                   <td>{sub.package?.name || '-'}</td>
                   <td className="text-xs">{sub.package ? `${sub.package.bandwidth_download}/${sub.package.bandwidth_upload} ${sub.package.bandwidth_unit}` : '-'}</td>
                   <td className="font-medium">{sub.package ? formatCurrency(sub.package.price) : '-'}</td>
+                  <td>
+                    {daysLeft === null ? (
+                      <span className="text-surface-300">-</span>
+                    ) : (
+                      <div className="flex flex-col gap-0.5">
+                        <span className={`text-xs font-medium ${daysLeft < 0 ? 'text-red-600 dark:text-red-400' : ''}`}>{formatDate(sub.paid_through_date!)}</span>
+                        <span className={`w-fit rounded-full px-1.5 py-0.5 text-[10px] font-medium ring-1 ${subEndColor(daysLeft)}`}>
+                          {daysLeft < 0 ? `Expired ${Math.abs(daysLeft)}d ago` : `${daysLeft}d left`}
+                        </span>
+                      </div>
+                    )}
+                  </td>
                   <td className="text-xs capitalize">{sub.connection_type || '-'}</td>
                   <td><span className={statusColors[sub.service_status]}>{getStatusLabel(sub.service_status)}</span></td>
                   <td className="text-xs text-surface-400">{formatDate(sub.created_at)}</td>
@@ -914,7 +944,8 @@ export default function ISP() {
                     </button>
                   </td>
                 </tr>
-              ))
+                );
+              })
             )}
           </tbody>
         </table>
@@ -1037,6 +1068,40 @@ export default function ISP() {
                         </div>
                         <p className="text-xl font-bold text-primary-600">{formatCurrency(sd.package.price)}<span className="text-xs font-normal">/{sd.package.billing_cycle}</span></p>
                       </div>
+                      {(() => {
+                        const d = daysUntil(sd.paid_through_date);
+                        return (
+                          <div className="mt-3 flex items-center justify-between border-t border-primary-200 pt-2 dark:border-primary-800">
+                            <p className="text-xs text-primary-500">Package Expires</p>
+                            {editingPayDate ? (
+                              <div className="flex items-center gap-1">
+                                <input type="date" className="input text-xs py-1 px-2 w-32" value={editPayDate} onChange={e => setEditPayDate(e.target.value)} />
+                                <button onClick={savePayDate} className="btn-primary text-xs py-1 px-2" title="Save"><CheckCircle2 size={12} /></button>
+                                <button onClick={() => setEditingPayDate(false)} className="btn-secondary text-xs py-1 px-2" title="Cancel"><X size={12} /></button>
+                              </div>
+                            ) : (
+                              <div className="flex items-center gap-2">
+                                {d === null ? (
+                                  <span className="text-xs font-medium text-primary-400">Not set</span>
+                                ) : (
+                                  <>
+                                    <span className="text-sm font-semibold text-primary-700 dark:text-primary-300">{formatDate(sd.paid_through_date!)}</span>
+                                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-medium ring-1 ${subEndColor(d)}`}>
+                                      {d < 0 ? `Expired ${Math.abs(d)}d ago` : `${d}d left`}
+                                    </span>
+                                  </>
+                                )}
+                                <button
+                                  onClick={() => { setEditPayDate(sd.paid_through_date || ''); setEditingPayDate(true); }}
+                                  className="rounded-md p-1.5 text-primary-500 transition-colors hover:bg-primary-100 hover:text-primary-700 dark:hover:bg-primary-900/40"
+                                  title="Edit expire date">
+                                  <Pencil size={13} />
+                                </button>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })()}
                     </div>
                   )}
 
@@ -1053,7 +1118,7 @@ export default function ISP() {
                     ) : <p className="text-sm font-mono text-xs">{sd.static_ip || '-'}</p>}</div>
                     <div><p className="text-xs text-surface-500">Installation Date</p><p className="text-sm font-medium">{sd.installation_date ? formatDate(sd.installation_date) : '-'}</p></div>
                     <div>
-                      <p className="text-xs text-surface-500">Next Payment Date</p>
+                      <p className="text-xs text-surface-500">Package Expires</p>
                       {editingPayDate ? (
                         <div className="flex items-center gap-1 mt-0.5">
                           <input type="date" className="input text-xs py-1 px-2 w-36" value={editPayDate} onChange={e => setEditPayDate(e.target.value)} />
@@ -1061,9 +1126,19 @@ export default function ISP() {
                           <button onClick={() => setEditingPayDate(false)} className="btn-secondary text-xs py-1 px-2"><X size={12} /></button>
                         </div>
                       ) : (
-                        <button onClick={() => { setEditPayDate(sd.paid_through_date || ''); setEditingPayDate(true); }} className={`text-sm font-medium text-left hover:underline ${sd.paid_through_date && new Date(sd.paid_through_date) < new Date() ? 'text-red-500' : 'text-emerald-600'}`}>
-                          {sd.paid_through_date ? formatDate(sd.paid_through_date) : 'Set date'}
-                        </button>
+                        <div>
+                          <button onClick={() => { setEditPayDate(sd.paid_through_date || ''); setEditingPayDate(true); }} className={`text-sm font-medium text-left hover:underline ${sd.paid_through_date && new Date(sd.paid_through_date) < new Date() ? 'text-red-500' : 'text-emerald-600'}`}>
+                            {sd.paid_through_date ? formatDate(sd.paid_through_date) : 'Set date'}
+                            <Pencil size={11} className="ml-1 inline text-surface-400" />
+                          </button>
+                          {daysUntil(sd.paid_through_date) !== null && (
+                            <p className={`text-[10px] font-medium ${daysUntil(sd.paid_through_date)! < 0 ? 'text-red-500' : 'text-surface-400'}`}>
+                              {daysUntil(sd.paid_through_date)! < 0
+                                ? `Expired ${Math.abs(daysUntil(sd.paid_through_date)!)} days ago`
+                                : `${daysUntil(sd.paid_through_date)} days remaining`}
+                            </p>
+                          )}
+                        </div>
                       )}
                     </div>
                     <div><p className="text-xs text-surface-500">Created</p><p className="text-sm font-medium">{formatDate(sd.created_at)}</p></div>
@@ -1494,9 +1569,13 @@ export default function ISP() {
               {(() => {
                 const monthlyPrice = sd?.package?.price || payingBill.amount;
                 const months = Math.max(1, Math.round(payAmount / monthlyPrice));
-                const fromDate = sd?.paid_through_date ? new Date(sd.paid_through_date) : new Date(payingBill.billing_date || payingBill.created_at);
-                const extendedTo = new Date(fromDate);
-                extendedTo.setMonth(extendedTo.getMonth() + months);
+                const today = new Date(); today.setHours(0, 0, 0, 0);
+                const paidThrough = sd?.paid_through_date ? new Date(sd.paid_through_date) : null;
+                const fromDate = paidThrough && paidThrough >= today ? paidThrough : today;
+                const day = fromDate.getDate();
+                const extendedTo = new Date(fromDate.getFullYear(), fromDate.getMonth() + months, 1);
+                const lastDay = new Date(extendedTo.getFullYear(), extendedTo.getMonth() + 1, 0).getDate();
+                extendedTo.setDate(Math.min(day, lastDay));
                 return payAmount > 0 ? (
                   <p className="text-xs text-surface-500 bg-surface-50 dark:bg-surface-700 rounded-lg p-2">
                     This payment extends service through <span className="font-semibold text-surface-700 dark:text-surface-200">{formatDate(extendedTo.toISOString().split('T')[0])}</span>
