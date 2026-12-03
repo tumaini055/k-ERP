@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { dataService } from '../services/dataService';
 import { Invoice, Expense, InvoiceItem, Payment, CashRequest } from '../types';
@@ -373,10 +373,10 @@ export default function Finance() {
   const calcTotal = () => calcSubtotal() + calcTax() - (invForm.discount_amount || 0);
 
   const renderTabBar = () => (
-    <div className="flex border-b border-surface-200 dark:border-surface-700 mb-6">
+    <div className="no-scrollbar mb-6 flex overflow-x-auto whitespace-nowrap border-b border-surface-200 dark:border-surface-700">
       {(['invoices', 'expenses', 'cash_requests', 'revenue'] as const).map((t) => (
         <button key={t} onClick={() => setTab(t)}
-          className={`px-5 py-3 text-sm font-medium capitalize transition-colors border-b-2 ${
+          className={`min-h-11 shrink-0 px-4 py-3 text-sm font-medium capitalize transition-colors border-b-2 sm:px-5 ${
             tab === t ? 'border-primary-600 text-primary-600' : 'border-transparent text-surface-500 hover:text-surface-700'
           }`}>
           {t === 'invoices' && <><Receipt size={14} className="inline mr-1.5" />Invoices</>}
@@ -401,7 +401,7 @@ export default function Finance() {
           <h1 className="page-title">Finance & Accounting</h1>
           <p className="page-subtitle">Manage invoices, payments, expenses, and revenue</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button onClick={() => { if (tab === 'invoices') fetchInvoices(); else if (tab === 'expenses') fetchExpenses(); else if (tab === 'cash_requests') { fetchCashRequests(); fetchCashReqSummary(); } else fetchRevenue(); }} className="btn-secondary">
             <RefreshCw size={16} className="mr-1" /> Refresh
           </button>
@@ -439,7 +439,7 @@ export default function Finance() {
           </div>
           <div className="stat-card">
             <div className="stat-icon shrink-0 bg-red-100 text-red-600"><TrendingDown size={22} /></div>
-            <div className="min-w-0 overflow-hidden"><p className="stat-value">{tab === 'invoices' ? invoices.filter(i => i.status === 'overdue').length : 0}</p><p className="stat-label">{tab === 'invoices' ? 'Overdue' : '—'}</p></div>
+            <div className="min-w-0 overflow-hidden"><p className="stat-value">{tab === 'invoices' ? invoices.filter(i => i.status === 'overdue').length : 0}</p><p className="stat-label">{tab === 'invoices' ? 'Overdue' : 'â€”'}</p></div>
           </div>
         </div>
       )}
@@ -749,7 +749,7 @@ export default function Finance() {
 
               {/* ===== PROJECT INCOME BREAKDOWN ===== */}
               <div className="card">
-                <div className="flex items-center justify-between mb-4">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                   <p className="text-sm font-semibold text-surface-700 dark:text-surface-300">
                     <FolderKanban size={16} className="inline mr-1.5" />
                     Income by Project
@@ -828,13 +828,13 @@ export default function Finance() {
       {/* Invoice Side Panel */}
       {selectedInv && invDetail && (
         <div className="fixed inset-0 z-50 flex justify-end bg-black/30">
-          <div className="w-full max-w-xl bg-white shadow-xl overflow-y-auto dark:bg-surface-800">
+          <div className="h-full w-full max-w-xl overflow-y-auto bg-white shadow-xl dark:bg-surface-800">
             <div className="sticky top-0 z-10 flex items-center justify-between border-b border-surface-200 bg-white p-4 dark:border-surface-700 dark:bg-surface-800">
               <div>
                 <h2 className="text-lg font-semibold">{id.invoice_number}</h2>
-                <p className="text-xs text-surface-500 capitalize">{id.invoice_type} · {id.customer?.company_name || 'No customer'}</p>
+                <p className="text-xs text-surface-500 capitalize">{id.invoice_type} Â· {id.customer?.company_name || 'No customer'}</p>
               </div>
-              <button onClick={closeDetail} className="rounded-lg p-2 text-surface-400 hover:bg-surface-100"><X size={20} /></button>
+              <button onClick={closeDetail} className="icon-btn text-surface-400 hover:bg-surface-100"><X size={20} /></button>
             </div>
 
             <div className="flex border-b border-surface-200 dark:border-surface-700">
@@ -856,22 +856,22 @@ export default function Finance() {
                   <div className="flex items-center justify-between">
                     <span className={invStatusColors[id.status]}>{getStatusLabel(id.status)}</span>
                     <div className="flex gap-2">
-                      <button onClick={() => dataService.downloadInvoicePdf(id.id)} className="btn-secondary text-xs py-1.5 px-3">
+                      <button onClick={() => dataService.downloadInvoicePdf(id.id)} className="btn-secondary min-h-11 px-3 text-xs">
                         <Download size={14} className="mr-1" /> PDF
                       </button>
                       {id.status === 'paid' && (
-                        <button onClick={() => dataService.downloadReceiptPdf(id.id).catch(() => toast.error('Failed to download receipt'))} className="btn-success text-xs py-1.5 px-3">
+                        <button onClick={() => dataService.downloadReceiptPdf(id.id).catch(() => toast.error('Failed to download receipt'))} className="btn-success min-h-11 px-3 text-xs">
                           <Receipt size={14} className="mr-1" /> Receipt
                         </button>
                       )}
-                      <button onClick={openEditInv} className="btn-secondary text-xs py-1.5 px-3">
+                      <button onClick={openEditInv} className="btn-secondary min-h-11 px-3 text-xs">
                         <Edit2 size={14} className="mr-1" /> Edit
                       </button>
-                      <button onClick={duplicateInv} className="btn-secondary text-xs py-1.5 px-3">
+                      <button onClick={duplicateInv} className="btn-secondary min-h-11 px-3 text-xs">
                         <Copy size={14} className="mr-1" /> Duplicate
                       </button>
                       {id.status !== 'paid' && (
-                        <button onClick={() => { setPayForm({ amount: calcInvBalance(id), payment_method: 'cash', reference_number: '', notes: '' }); setShowPayModal(true); }} className="btn-primary text-xs py-1.5 px-3">
+                        <button onClick={() => { setPayForm({ amount: calcInvBalance(id), payment_method: 'cash', reference_number: '', notes: '' }); setShowPayModal(true); }} className="btn-primary min-h-11 px-3 text-xs">
                           <CreditCard size={14} className="mr-1" /> Record Payment
                         </button>
                       )}
@@ -879,7 +879,7 @@ export default function Finance() {
                   </div>
 
                   <div className="rounded-lg border border-surface-200 p-4 dark:border-surface-700">
-                    <div className="flex items-center justify-between mb-4">
+                    <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                       <p className="text-sm font-semibold">Invoice Summary</p>
                       <p className={`text-2xl font-bold ${calcInvBalance(id) > 0 ? 'text-red-600' : 'text-accent-600'}`}>{formatCurrency(id.total_amount)}</p>
                     </div>
@@ -893,7 +893,7 @@ export default function Finance() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div><p className="text-xs text-surface-500">Customer</p><p className="text-sm font-medium">{id.customer?.company_name || id.customer?.contact_person || '-'}</p></div>
                     <div><p className="text-xs text-surface-500">Type</p><p className="text-sm font-medium capitalize">{id.invoice_type}</p></div>
                     <div><p className="text-xs text-surface-500">Issue Date</p><p className="text-sm font-medium">{formatDate(id.issue_date)}</p></div>
@@ -938,12 +938,12 @@ export default function Finance() {
                     <p className="text-sm font-medium">Payment History</p>
                     <div className="flex gap-2">
                       {id.status === 'paid' && (
-                        <button onClick={() => dataService.downloadReceiptPdf(id.id).catch(() => toast.error('Failed to download receipt'))} className="btn-success text-xs py-1.5 px-3">
+                        <button onClick={() => dataService.downloadReceiptPdf(id.id).catch(() => toast.error('Failed to download receipt'))} className="btn-success min-h-11 px-3 text-xs">
                           <Receipt size={14} className="mr-1" /> Receipt
                         </button>
                       )}
                       {id.status !== 'paid' && (
-                        <button onClick={() => { setPayForm({ amount: calcInvBalance(id), payment_method: 'cash', reference_number: '', notes: '' }); setShowPayModal(true); }} className="btn-primary text-xs py-1.5 px-3">
+                        <button onClick={() => { setPayForm({ amount: calcInvBalance(id), payment_method: 'cash', reference_number: '', notes: '' }); setShowPayModal(true); }} className="btn-primary min-h-11 px-3 text-xs">
                           <Plus size={14} className="mr-1" /> Record Payment
                         </button>
                       )}
@@ -979,14 +979,14 @@ export default function Finance() {
 
       {/* Create/Edit Invoice Modal */}
       {showInvModal && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-3xl rounded-2xl bg-white p-6 shadow-xl dark:bg-surface-800 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between mb-6">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-black/50 p-4">
+          <div className="my-auto w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl dark:bg-surface-800">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-lg font-semibold">{editingInv ? 'Edit Invoice' : 'New Invoice'}</h2>
-              <button onClick={() => setShowInvModal(false)} className="rounded-lg p-2 text-surface-400 hover:bg-surface-100"><X size={20} /></button>
+              <button onClick={() => setShowInvModal(false)} className="icon-btn text-surface-400 hover:bg-surface-100"><X size={20} /></button>
             </div>
             <form onSubmit={handleSaveInv} className="space-y-4">
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
                   <label className="label">Type</label>
                   <select className="input" value={invForm.invoice_type} onChange={e => setInvForm({...invForm, invoice_type: e.target.value})}>
@@ -1008,7 +1008,7 @@ export default function Finance() {
                   </select>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="label">Issue Date</label>
                   <input type="date" className="input" value={invForm.issue_date} onChange={e => setInvForm({...invForm, issue_date: e.target.value})} required />
@@ -1033,13 +1033,13 @@ export default function Finance() {
                       <input className="input flex-1" placeholder="Description" value={item.description} onChange={e => {
                         const items = [...invItems]; items[i].description = e.target.value; setInvItems(items);
                       }} required />
-                      <input type="number" className="input w-20 text-center" placeholder="Qty" value={item.quantity || ''} onChange={e => {
+                      <input type="number" className="input w-full text-center sm:w-20" placeholder="Qty" value={item.quantity || ''} onChange={e => {
                         const items = [...invItems]; items[i].quantity = Number(e.target.value); setInvItems(items);
                       }} min={1} required />
-                      <input type="number" className="input w-28" placeholder="Unit Price" value={item.unit_price || ''} onChange={e => {
+                      <input type="number" className="input w-full sm:w-28" placeholder="Unit Price" value={item.unit_price || ''} onChange={e => {
                         const items = [...invItems]; items[i].unit_price = Number(e.target.value); setInvItems(items);
                       }} min={0} required />
-                      <span className="text-sm font-medium w-24 text-right">{formatCurrency(item.quantity * item.unit_price)}</span>
+                      <span className="w-full text-right text-sm font-medium sm:w-24">{formatCurrency(item.quantity * item.unit_price)}</span>
                       {invItems.length > 1 && (
                         <button type="button" onClick={() => setInvItems(invItems.filter((_, j) => j !== i))} className="text-red-400 hover:text-red-600 p-1">
                           <X size={16} />
@@ -1050,7 +1050,7 @@ export default function Finance() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
                   <label className="label">Tax Rate (%)</label>
                   <input type="number" className="input" value={invForm.tax_rate || ''} onChange={e => setInvForm({...invForm, tax_rate: Number(e.target.value)})} />
@@ -1068,7 +1068,7 @@ export default function Finance() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="label">Notes</label>
                   <textarea className="input" rows={2} value={invForm.notes} onChange={e => setInvForm({...invForm, notes: e.target.value})} />
@@ -1090,11 +1090,11 @@ export default function Finance() {
 
       {/* Record Payment Modal */}
       {showPayModal && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl dark:bg-surface-800">
-            <div className="flex items-center justify-between mb-4">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-black/50 p-4">
+          <div className="my-auto w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl dark:bg-surface-800">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-lg font-semibold">Record Payment</h2>
-              <button onClick={() => setShowPayModal(false)} className="rounded-lg p-2 text-surface-400 hover:bg-surface-100"><X size={20} /></button>
+              <button onClick={() => setShowPayModal(false)} className="icon-btn text-surface-400 hover:bg-surface-100"><X size={20} /></button>
             </div>
             <div className="space-y-4">
               {selectedInv && (
@@ -1135,14 +1135,14 @@ export default function Finance() {
 
       {/* Add Expense Modal */}
       {showExpModal && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl dark:bg-surface-800">
-            <div className="flex items-center justify-between mb-6">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-black/50 p-4">
+          <div className="my-auto w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl dark:bg-surface-800">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-lg font-semibold">Add Expense</h2>
-              <button onClick={() => setShowExpModal(false)} className="rounded-lg p-2 text-surface-400 hover:bg-surface-100"><X size={20} /></button>
+              <button onClick={() => setShowExpModal(false)} className="icon-btn text-surface-400 hover:bg-surface-100"><X size={20} /></button>
             </div>
             <form onSubmit={handleAddExpense} className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="label">Category</label>
                   <select className="input" value={expForm.category} onChange={e => setExpForm({...expForm, category: e.target.value})}>
@@ -1158,7 +1158,7 @@ export default function Finance() {
                 <label className="label">Description</label>
                 <textarea className="input" rows={2} value={expForm.description} onChange={e => setExpForm({...expForm, description: e.target.value})} />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="label">Expense Date</label>
                   <input type="date" className="input" value={expForm.expense_date} onChange={e => setExpForm({...expForm, expense_date: e.target.value})} />
@@ -1170,7 +1170,7 @@ export default function Finance() {
                   </select>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="label">Project (optional)</label>
                   <select className="input" value={expForm.project_id} onChange={e => setExpForm({...expForm, project_id: e.target.value})}>
@@ -1195,17 +1195,17 @@ export default function Finance() {
       {/* ===== CASH REQUEST DETAIL SIDE PANEL ===== */}
       {showCashReqDetail && selectedCashReq && (
         <div className="fixed inset-0 z-50 flex justify-end bg-black/30">
-          <div className="w-full max-w-lg bg-white shadow-xl overflow-y-auto dark:bg-surface-800">
+          <div className="h-full w-full max-w-lg overflow-y-auto bg-white shadow-xl dark:bg-surface-800">
             <div className="sticky top-0 z-10 flex items-center justify-between border-b border-surface-200 bg-white p-4 dark:border-surface-700 dark:bg-surface-800">
               <div>
                 <h2 className="text-lg font-semibold">{selectedCashReq.reference_number}</h2>
                 <p className="text-xs text-surface-500 capitalize">{getStatusLabel(selectedCashReq.category)} request</p>
               </div>
               <div className="flex items-center gap-2">
-                <button onClick={() => dataService.downloadCashRequestPdf(selectedCashReq.id).catch(() => toast.error('Failed to download PDF'))} className="btn-secondary text-xs py-1.5 px-3">
+                <button onClick={() => dataService.downloadCashRequestPdf(selectedCashReq.id).catch(() => toast.error('Failed to download PDF'))} className="btn-secondary min-h-11 px-3 text-xs">
                   <Download size={14} className="mr-1 inline" /> PDF
                 </button>
-                <button onClick={() => { setShowCashReqDetail(false); setSelectedCashReq(null); }} className="rounded-lg p-2 text-surface-400 hover:bg-surface-100"><X size={20} /></button>
+                <button onClick={() => { setShowCashReqDetail(false); setSelectedCashReq(null); }} className="icon-btn text-surface-400 hover:bg-surface-100"><X size={20} /></button>
               </div>
             </div>
             <div className="p-5 space-y-5">
@@ -1288,14 +1288,14 @@ export default function Finance() {
 
       {/* ===== CREATE CASH REQUEST MODAL ===== */}
       {showCashReqModal && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl dark:bg-surface-800">
-            <div className="flex items-center justify-between mb-6">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-black/50 p-4">
+          <div className="my-auto w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl dark:bg-surface-800">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-lg font-semibold">Request Cash</h2>
-              <button onClick={() => setShowCashReqModal(false)} className="rounded-lg p-2 text-surface-400 hover:bg-surface-100"><X size={20} /></button>
+              <button onClick={() => setShowCashReqModal(false)} className="icon-btn text-surface-400 hover:bg-surface-100"><X size={20} /></button>
             </div>
             <form onSubmit={handleCreateCashRequest} className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="label">Amount (TZS) *</label>
                   <input type="number" className="input" value={cashReqForm.amount || ''} onChange={e => setCashReqForm({...cashReqForm, amount: Number(e.target.value)})} min={1} required />
@@ -1332,11 +1332,11 @@ export default function Finance() {
 
       {/* ===== REJECT REASON MODAL ===== */}
       {showRejectModal && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl dark:bg-surface-800">
-            <div className="flex items-center justify-between mb-4">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-black/50 p-4">
+          <div className="my-auto w-full max-w-md max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl dark:bg-surface-800">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-lg font-semibold">Reject Cash Request</h2>
-              <button onClick={() => { setShowRejectModal(false); setRejectReason(''); }} className="rounded-lg p-2 text-surface-400 hover:bg-surface-100"><X size={20} /></button>
+              <button onClick={() => { setShowRejectModal(false); setRejectReason(''); }} className="icon-btn text-surface-400 hover:bg-surface-100"><X size={20} /></button>
             </div>
             <div className="space-y-4">
               <div>

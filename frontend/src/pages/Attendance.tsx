@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { dataService } from '../services/dataService';
 import {
@@ -130,7 +130,7 @@ export default function Attendance() {
           <h1 className="page-title">Attendance Register</h1>
           <p className="page-subtitle">Record and manage daily employee attendance</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <button onClick={fetchAttendance} className="btn-secondary">
             <RefreshCw size={16} className="mr-1" /> Refresh
           </button>
@@ -216,7 +216,7 @@ export default function Attendance() {
                       </td>
                       <td className="text-sm text-surface-500">{emp.department || '-'}</td>
                       <td>
-                        <div className="flex gap-1">
+                        <div className="flex flex-wrap gap-1">
                           {statusOptions.map((opt) => {
                             const Icon = opt.icon;
                             const isActive = edit.status === opt.value;

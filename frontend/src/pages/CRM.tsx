@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { dataService } from '../services/dataService';
 import { Customer, Lead } from '../types';
@@ -299,8 +299,8 @@ export default function CRM() {
                   <td className="text-surface-400 text-xs">{formatDate(customer.created_at)}</td>
                   <td>
                     <div className="flex gap-1" onClick={(e) => e.stopPropagation()}>
-                      <button onClick={() => editCustomer(customer)} className="rounded p-1.5 text-surface-400 hover:bg-surface-100 hover:text-primary-600"><Edit2 size={14} /></button>
-                      <button onClick={async () => { if (!confirm('Delete this customer permanently?')) return; try { await dataService.deleteCustomer(customer.id); toast.success('Customer deleted'); fetchAll(); } catch (e: any) { toast.error(e?.response?.data?.error || 'Failed to delete'); } }} className="rounded p-1.5 text-surface-400 hover:bg-surface-100 hover:text-red-600"><Trash2 size={14} /></button>
+                      <button onClick={() => editCustomer(customer)} className="icon-btn text-surface-400 hover:bg-surface-100 hover:text-primary-600"><Edit2 size={14} /></button>
+                      <button onClick={async () => { if (!confirm('Delete this customer permanently?')) return; try { await dataService.deleteCustomer(customer.id); toast.success('Customer deleted'); fetchAll(); } catch (e: any) { toast.error(e?.response?.data?.error || 'Failed to delete'); } }} className="icon-btn text-surface-400 hover:bg-surface-100 hover:text-red-600"><Trash2 size={14} /></button>
                     </div>
                   </td>
                 </tr>
@@ -346,18 +346,18 @@ export default function CRM() {
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium text-surface-900 dark:text-surface-50 truncate">{lead.title}</p>
                         {lead.value ? <p className="text-xs font-semibold text-accent-600 mt-0.5">{formatCurrency(lead.value)}</p> : null}
-                        <p className="text-xs text-surface-400 mt-0.5">{lead.source || 'Direct'} · {formatDate(lead.created_at)}</p>
+                        <p className="text-xs text-surface-400 mt-0.5">{lead.source || 'Direct'} Â· {formatDate(lead.created_at)}</p>
                       </div>
                     </div>
-                    <div className="mt-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <div className="mt-2 flex flex-wrap gap-2">
                       {stage !== 'won' && stage !== 'lost' && (
                         <>
-                          {stage === 'new' && <button onClick={() => updateLeadStatus(lead, 'contacted')} className="text-xs px-2 py-0.5 rounded bg-blue-100 text-blue-700 hover:bg-blue-200">Contacted</button>}
-                          {stage === 'contacted' && <button onClick={() => updateLeadStatus(lead, 'qualified')} className="text-xs px-2 py-0.5 rounded bg-accent-100 text-accent-700 hover:bg-accent-200">Qualify</button>}
-                          {stage === 'qualified' && <button onClick={() => updateLeadStatus(lead, 'proposal')} className="text-xs px-2 py-0.5 rounded bg-purple-100 text-purple-700 hover:bg-purple-200">Proposal</button>}
-                          {stage === 'proposal' && <button onClick={() => updateLeadStatus(lead, 'negotiation')} className="text-xs px-2 py-0.5 rounded bg-yellow-100 text-yellow-700 hover:bg-yellow-200">Negotiate</button>}
-                          {stage === 'negotiation' && <button onClick={() => updateLeadStatus(lead, 'won')} className="text-xs px-2 py-0.5 rounded bg-accent-100 text-accent-700 hover:bg-accent-200">Won</button>}
-                          <button onClick={() => updateLeadStatus(lead, 'lost')} className="text-xs px-2 py-0.5 rounded bg-red-100 text-red-700 hover:bg-red-200">Lost</button>
+                          {stage === 'new' && <button onClick={() => updateLeadStatus(lead, 'contacted')} className="min-h-11 px-3 text-xs rounded bg-blue-100 text-blue-700 hover:bg-blue-200">Contacted</button>}
+                          {stage === 'contacted' && <button onClick={() => updateLeadStatus(lead, 'qualified')} className="min-h-11 px-3 text-xs rounded bg-accent-100 text-accent-700 hover:bg-accent-200">Qualify</button>}
+                          {stage === 'qualified' && <button onClick={() => updateLeadStatus(lead, 'proposal')} className="min-h-11 px-3 text-xs rounded bg-purple-100 text-purple-700 hover:bg-purple-200">Proposal</button>}
+                          {stage === 'proposal' && <button onClick={() => updateLeadStatus(lead, 'negotiation')} className="min-h-11 px-3 text-xs rounded bg-yellow-100 text-yellow-700 hover:bg-yellow-200">Negotiate</button>}
+                          {stage === 'negotiation' && <button onClick={() => updateLeadStatus(lead, 'won')} className="min-h-11 px-3 text-xs rounded bg-accent-100 text-accent-700 hover:bg-accent-200">Won</button>}
+                          <button onClick={() => updateLeadStatus(lead, 'lost')} className="min-h-11 px-3 text-xs rounded bg-red-100 text-red-700 hover:bg-red-200">Lost</button>
                         </>
                       )}
                     </div>
@@ -403,10 +403,10 @@ export default function CRM() {
       {/* Customer Detail Side Panel */}
       {selectedCustomer && customerDetail && (
         <div className="fixed inset-0 z-50 flex justify-end bg-black/30">
-          <div className="w-full max-w-lg bg-white shadow-xl overflow-y-auto dark:bg-surface-800">
+          <div className="h-full w-full max-w-lg overflow-y-auto bg-white shadow-xl dark:bg-surface-800">
             <div className="sticky top-0 z-10 flex items-center justify-between border-b border-surface-200 bg-white p-4 dark:border-surface-700 dark:bg-surface-800">
               <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-50">{customerDetail.company_name || 'Customer Detail'}</h2>
-              <button onClick={() => { setSelectedCustomer(null); setCustomerDetail(null); }} className="rounded-lg p-2 text-surface-400 hover:bg-surface-100"><X size={20} /></button>
+              <button onClick={() => { setSelectedCustomer(null); setCustomerDetail(null); }} className="icon-btn text-surface-400 hover:bg-surface-100"><X size={20} /></button>
             </div>
             <div className="p-6 space-y-6">
               <div className="flex items-center gap-4">
@@ -418,7 +418,7 @@ export default function CRM() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="flex items-center gap-2 text-sm text-surface-600 dark:text-surface-400">
                   <UserCheck size={16} /><span className="font-medium text-surface-900 dark:text-surface-50 mr-1">Contact:</span> {customerDetail.contact_person || '-'}
                 </div>
@@ -441,7 +441,7 @@ export default function CRM() {
                       <div key={c.id} className="flex items-center justify-between rounded-lg border border-surface-200 p-3 dark:border-surface-700">
                         <div>
                           <p className="text-sm font-medium text-surface-900 dark:text-surface-50">{c.name}</p>
-                          <p className="text-xs text-surface-500">{c.position} · {c.email} · {c.phone}</p>
+                          <p className="text-xs text-surface-500">{c.position} Â· {c.email} Â· {c.phone}</p>
                         </div>
                         {c.is_primary && <span className="badge-success">Primary</span>}
                       </div>
@@ -473,16 +473,16 @@ export default function CRM() {
 
       {/* Customer Add/Edit Modal */}
       {showCustomerModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl dark:bg-surface-800 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4">
+          <div className="my-auto w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl dark:bg-surface-800">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-50">
                 {editingCustomer ? 'Edit Customer' : 'Add New Customer'}
               </h2>
-              <button onClick={() => { setShowCustomerModal(false); setEditingCustomer(null); }} className="rounded-lg p-2 text-surface-400 hover:bg-surface-100"><X size={20} /></button>
+              <button onClick={() => { setShowCustomerModal(false); setEditingCustomer(null); }} className="icon-btn text-surface-400 hover:bg-surface-100"><X size={20} /></button>
             </div>
             <form onSubmit={handleCreateCustomer} className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="label">Company Name *</label>
                   <input className="input" value={customerForm.company_name} onChange={(e) => setCustomerForm({ ...customerForm, company_name: e.target.value })} required />
@@ -492,7 +492,7 @@ export default function CRM() {
                   <input className="input" value={customerForm.contact_person} onChange={(e) => setCustomerForm({ ...customerForm, contact_person: e.target.value })} />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="label">Email</label>
                   <input type="email" className="input" value={customerForm.email} onChange={(e) => setCustomerForm({ ...customerForm, email: e.target.value })} />
@@ -502,7 +502,7 @@ export default function CRM() {
                   <input className="input" value={customerForm.phone} onChange={(e) => setCustomerForm({ ...customerForm, phone: e.target.value })} />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="label">Alternative Phone</label>
                   <input className="input" value={customerForm.alternative_phone} onChange={(e) => setCustomerForm({ ...customerForm, alternative_phone: e.target.value })} />
@@ -516,7 +516,7 @@ export default function CRM() {
                 <label className="label">Address</label>
                 <textarea className="input" rows={2} value={customerForm.address} onChange={(e) => setCustomerForm({ ...customerForm, address: e.target.value })} />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="label">City</label>
                   <input className="input" value={customerForm.city} onChange={(e) => setCustomerForm({ ...customerForm, city: e.target.value })} />
@@ -526,7 +526,7 @@ export default function CRM() {
                   <input className="input" value={customerForm.region} onChange={(e) => setCustomerForm({ ...customerForm, region: e.target.value })} />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="label">Category</label>
                   <select className="input" value={customerForm.category} onChange={(e) => setCustomerForm({ ...customerForm, category: e.target.value })}>
@@ -566,11 +566,11 @@ export default function CRM() {
 
       {/* Lead Add Modal */}
       {showLeadModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl dark:bg-surface-800">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4">
+          <div className="my-auto w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl dark:bg-surface-800">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-50">Add New Lead</h2>
-              <button onClick={() => setShowLeadModal(false)} className="rounded-lg p-2 text-surface-400 hover:bg-surface-100"><X size={20} /></button>
+              <button onClick={() => setShowLeadModal(false)} className="icon-btn text-surface-400 hover:bg-surface-100"><X size={20} /></button>
             </div>
             <form onSubmit={handleCreateLead} className="space-y-4">
               <div>
@@ -581,7 +581,7 @@ export default function CRM() {
                 <label className="label">Description</label>
                 <textarea className="input" rows={2} value={leadForm.description} onChange={(e) => setLeadForm({ ...leadForm, description: e.target.value })} />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="label">Source</label>
                   <select className="input" value={leadForm.source} onChange={(e) => setLeadForm({ ...leadForm, source: e.target.value })}>
@@ -605,7 +605,7 @@ export default function CRM() {
                   </select>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="label">Expected Value (TZS)</label>
                   <input type="number" className="input" value={leadForm.value} onChange={(e) => setLeadForm({ ...leadForm, value: Number(e.target.value) })} />

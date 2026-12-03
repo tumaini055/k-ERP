@@ -25,6 +25,7 @@ export const ROLE_PERMISSIONS: Record<string, Permission[]> = {
     { module: 'users', canView: true, canCreate: true, canEdit: true, canDelete: true },
     { module: 'vfd', canView: true, canCreate: true, canEdit: true, canDelete: true },
     { module: 'delivery', canView: true, canCreate: true, canEdit: true, canDelete: true },
+    { module: 'mail', canView: true, canCreate: true, canEdit: true, canDelete: true },
   ],
   ceo: [
     { module: 'dashboard', canView: true, canCreate: true, canEdit: true, canDelete: true },
@@ -45,6 +46,7 @@ export const ROLE_PERMISSIONS: Record<string, Permission[]> = {
     { module: 'users', canView: true, canCreate: true, canEdit: true, canDelete: true },
     { module: 'vfd', canView: true, canCreate: true, canEdit: true, canDelete: true },
     { module: 'delivery', canView: true, canCreate: true, canEdit: true, canDelete: true },
+    { module: 'mail', canView: true, canCreate: true, canEdit: true, canDelete: true },
   ],
   managing_director: [
     { module: 'dashboard', canView: true, canCreate: true, canEdit: true, canDelete: true },
@@ -65,6 +67,7 @@ export const ROLE_PERMISSIONS: Record<string, Permission[]> = {
     { module: 'users', canView: true, canCreate: true, canEdit: true, canDelete: true },
     { module: 'vfd', canView: true, canCreate: true, canEdit: true, canDelete: true },
     { module: 'delivery', canView: true, canCreate: true, canEdit: true, canDelete: true },
+    { module: 'mail', canView: true, canCreate: true, canEdit: true, canDelete: true },
   ],
   accountant: [
     { module: 'dashboard', canView: true, canCreate: false, canEdit: false, canDelete: false },
@@ -77,6 +80,7 @@ export const ROLE_PERMISSIONS: Record<string, Permission[]> = {
     { module: 'settings', canView: true, canCreate: false, canEdit: false, canDelete: false },
     { module: 'vfd', canView: true, canCreate: true, canEdit: true, canDelete: false },
     { module: 'delivery', canView: true, canCreate: true, canEdit: true, canDelete: false },
+    { module: 'mail', canView: true, canCreate: true, canEdit: false, canDelete: false },
   ],
   engineer: [
     { module: 'dashboard', canView: true, canCreate: false, canEdit: false, canDelete: false },
@@ -86,6 +90,7 @@ export const ROLE_PERMISSIONS: Record<string, Permission[]> = {
     { module: 'documents', canView: true, canCreate: false, canEdit: false, canDelete: false },
     { module: 'settings', canView: true, canCreate: false, canEdit: false, canDelete: false },
     { module: 'delivery', canView: true, canCreate: false, canEdit: true, canDelete: false },
+    { module: 'mail', canView: true, canCreate: true, canEdit: false, canDelete: false },
   ],
   marketing_officer: [
     { module: 'dashboard', canView: true, canCreate: false, canEdit: false, canDelete: false },
@@ -94,6 +99,7 @@ export const ROLE_PERMISSIONS: Record<string, Permission[]> = {
     { module: 'documents', canView: true, canCreate: false, canEdit: false, canDelete: false },
     { module: 'events', canView: true, canCreate: true, canEdit: true, canDelete: false },
     { module: 'settings', canView: true, canCreate: false, canEdit: false, canDelete: false },
+    { module: 'mail', canView: true, canCreate: true, canEdit: true, canDelete: false },
   ],
   customer: [
     { module: 'projects', canView: true, canCreate: false, canEdit: false, canDelete: false },

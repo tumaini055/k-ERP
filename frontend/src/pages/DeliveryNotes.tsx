@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+﻿import { useState, useEffect, useCallback } from 'react';
 import toast from 'react-hot-toast';
 import { dataService } from '../services/dataService';
 import { DeliveryNote, DeliveryNoteItem, DeliveryNoteStatus } from '../types';
@@ -441,7 +441,7 @@ export default function DeliveryNotes() {
                 <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-primary-600 dark:text-primary-400">
                   Step 1: Select Customer & Project
                 </p>
-                <div className="grid grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                   <div>
                     <label className="label">Customer</label>
                     <select className="input" value={form.customer_id} onChange={e => handleCustomerChange(e.target.value)}>
@@ -499,7 +499,7 @@ export default function DeliveryNotes() {
                 <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-surface-400">
                   Step 2: Delivery Details <span className="font-normal normal-case">(auto-filled, you can edit)</span>
                 </p>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
                     <label className="label">Contact Person</label>
                     <input className="input" placeholder="Contact name" value={form.delivery_contact_name} onChange={e => setForm({ ...form, delivery_contact_name: e.target.value })} />
@@ -516,7 +516,7 @@ export default function DeliveryNotes() {
               </div>
 
               {/* Step 3: Dates & Status */}
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
                   <label className="label">Delivery Date</label>
                   <input type="date" className="input" value={form.delivery_date} onChange={e => setForm({ ...form, delivery_date: e.target.value })} required />
@@ -553,7 +553,7 @@ export default function DeliveryNotes() {
                       <input type="number" className="input w-20 text-center" placeholder="Qty" value={item.quantity || ''} onChange={e => {
                         const arr = [...items]; arr[i].quantity = Number(e.target.value); setItems(arr);
                       }} min={1} required />
-                      <input className="input w-24" placeholder="Unit" value={item.unit || ''} onChange={e => {
+                      <input className="input w-full sm:w-24" placeholder="Unit" value={item.unit || ''} onChange={e => {
                         const arr = [...items]; arr[i].unit = e.target.value; setItems(arr);
                       }} />
                       {items.length > 1 && (
@@ -588,7 +588,7 @@ export default function DeliveryNotes() {
       {/* Detail Modal */}
       {selected && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50" onClick={() => setSelected(null)}>
-          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl dark:bg-surface-800" onClick={e => e.stopPropagation()}>
+          <div className="my-auto w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl dark:bg-surface-800" onClick={e => e.stopPropagation()}>
             <div className="mb-4 flex items-center justify-between">
               <div>
                 <h2 className="text-lg font-semibold text-primary-600">{selected.delivery_number}</h2>

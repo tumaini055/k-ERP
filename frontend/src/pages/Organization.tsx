@@ -153,8 +153,8 @@ export default function Organization() {
                             <p className="text-xs text-surface-500">Department Manager</p>
                           </div>
                           <div className="flex items-center gap-2 text-surface-400">
-                            {dept.manager.email && <Mail size={14} className="hidden sm:block" title={dept.manager.email} />}
-                            {dept.manager.phone && <Phone size={14} className="hidden sm:block" title={dept.manager.phone} />}
+                             {dept.manager.email && <span title={dept.manager.email}><Mail size={14} className="hidden sm:block" /></span>}
+                             {dept.manager.phone && <span title={dept.manager.phone}><Phone size={14} className="hidden sm:block" /></span>}
                           </div>
                         </div>
                       )}

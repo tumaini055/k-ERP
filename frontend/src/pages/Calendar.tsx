@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { dataService } from '../services/dataService';
 import { CalendarEvent } from '../types';
 import { formatDate, formatDateTime } from '../lib/utils';
@@ -145,12 +145,12 @@ export default function Calendar() {
           <h1 className="page-title">Calendar</h1>
           <p className="page-subtitle">Events, tasks, milestones, and more</p>
         </div>
-        <div className="flex gap-3">
-          <select value={sourceFilter} onChange={e => setSourceFilter(e.target.value)} className="input w-36">
+        <div className="flex flex-wrap gap-3">
+          <select value={sourceFilter} onChange={e => setSourceFilter(e.target.value)} className="input w-full min-h-11 sm:w-36">
             <option value="all">All Sources</option>
             {Object.entries(SOURCE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
-          <button onClick={fetchFeed} className="btn-secondary btn-icon"><RefreshCw size={16} /></button>
+          <button onClick={fetchFeed} className="btn-secondary icon-btn"><RefreshCw size={16} /></button>
           <button onClick={() => openCreate()} className="btn-primary"><Plus size={18} className="mr-1" /> New Event</button>
         </div>
       </div>
@@ -207,14 +207,14 @@ export default function Calendar() {
                         <div
                           key={`${ev.source}-${ev.id}`}
                           onClick={e => { e.stopPropagation(); setSelectedEvent(ev); }}
-                          className="text-[10px] leading-tight px-1 py-0.5 rounded truncate font-medium text-white cursor-pointer hover:opacity-80"
+                          className="text-xs leading-tight px-1 py-0.5 rounded truncate font-medium text-white cursor-pointer hover:opacity-80"
                           style={{ backgroundColor: ev.color || SOURCE_COLORS[ev.source] || '#6b7280' }}
                         >
                           {ev.title}
                         </div>
                       ))}
                       {shown.length > maxShow && (
-                        <span className="text-[10px] text-surface-400 font-medium">+{shown.length - maxShow} more</span>
+                        <span className="text-xs text-surface-400 font-medium">+{shown.length - maxShow} more</span>
                       )}
                     </div>
                   </div>
@@ -225,7 +225,7 @@ export default function Calendar() {
         </div>
 
         {/* Side Panel */}
-        <div className="w-80 shrink-0 space-y-4">
+        <div className="w-full space-y-4 xl:w-80 xl:shrink-0">
           {/* Selected Day */}
           {selectedDay && (
             <div className="rounded-xl border border-surface-200 bg-white p-4 dark:border-surface-700 dark:bg-surface-800">
@@ -277,7 +277,7 @@ export default function Calendar() {
                     </div>
                     <div className="min-w-0">
                       <p className="text-sm font-medium truncate">{ev.title}</p>
-                      <p className="text-xs text-surface-400">{formatDate(ev.start)}{ev.source !== 'event' && <span className="ml-1">· {SOURCE_LABELS[ev.source]}</span>}</p>
+                      <p className="text-xs text-surface-400">{formatDate(ev.start)}{ev.source !== 'event' && <span className="ml-1">Â· {SOURCE_LABELS[ev.source]}</span>}</p>
                     </div>
                   </div>
                 ))}
@@ -379,7 +379,7 @@ export default function Calendar() {
                 <input type="text" className="input" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} required />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="label">Type</label>
                   <select className="input" value={form.event_type} onChange={e => setForm({ ...form, event_type: e.target.value })}>
@@ -391,7 +391,7 @@ export default function Calendar() {
                   <div className="flex gap-1.5 items-center h-10">
                     {['#3b82f6', '#ef4444', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#6b7280', '#14b8a6'].map(c => (
                       <button key={c} onClick={() => setForm({ ...form, color: c })}
-                        className={`w-6 h-6 rounded-full border-2 transition-all ${form.color === c ? 'border-surface-900 scale-110' : 'border-transparent'}`}
+                        className={`h-11 w-11 rounded-full border-2 transition-all ${form.color === c ? 'border-surface-900 scale-110' : 'border-transparent'}`}
                         style={{ backgroundColor: c }} />
                     ))}
                   </div>
@@ -403,7 +403,7 @@ export default function Calendar() {
                 <label htmlFor="allDay" className="text-sm">All day</label>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="label">{form.is_all_day ? 'Date' : 'Start Time'}</label>
                   <input type={form.is_all_day ? 'date' : 'datetime-local'} className="input"

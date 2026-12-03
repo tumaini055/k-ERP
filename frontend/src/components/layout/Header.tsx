@@ -80,20 +80,21 @@ export default function Header({ onToggleSidebar }: HeaderProps) {
   };
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-surface-200 bg-white/80 px-6 backdrop-blur-sm dark:border-surface-700 dark:bg-surface-800/80">
-      <div className="flex items-center gap-4">
-        <button onClick={onToggleSidebar} className="rounded-lg p-2 text-surface-500 hover:bg-surface-100 hover:text-surface-700 lg:hidden dark:hover:bg-surface-700 dark:hover:text-surface-300 shrink-0">
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-2 border-b border-surface-200 bg-white/80 px-3 backdrop-blur-sm dark:border-surface-700 dark:bg-surface-800/80 sm:px-6">
+      <div className="flex min-w-0 items-center gap-2 sm:gap-4">
+        <button onClick={onToggleSidebar} aria-label="Open navigation" className="icon-btn lg:hidden">
           <Menu size={22} />
         </button>
-        <h1 className="text-sm sm:text-lg font-semibold text-surface-900 dark:text-surface-50 truncate min-w-0 max-w-[calc(100vw-16rem)]">
+        <h1 className="min-w-0 truncate text-sm font-semibold text-surface-900 dark:text-surface-50 sm:max-w-[calc(100vw-16rem)] sm:text-lg">
           Welcome back, {user.first_name}
         </h1>
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex shrink-0 items-center gap-1 sm:gap-3">
         <button
           onClick={toggleDarkMode}
-          className="rounded-lg p-2 text-surface-500 hover:bg-surface-100 hover:text-surface-700 dark:hover:bg-surface-700 dark:hover:text-surface-300"
+          aria-label="Toggle dark mode"
+          className="icon-btn"
         >
           {darkMode ? <Sun size={20} /> : <Moon size={20} />}
         </button>
@@ -101,7 +102,8 @@ export default function Header({ onToggleSidebar }: HeaderProps) {
         <div ref={notifRef} className="relative">
           <button
             onClick={() => setShowNotifications(!showNotifications)}
-            className="relative rounded-lg p-2 text-surface-500 hover:bg-surface-100 hover:text-surface-700 dark:hover:bg-surface-700 dark:hover:text-surface-300"
+            aria-label="Notifications"
+            className="icon-btn relative"
           >
             <Bell size={20} />
             {unreadCount > 0 && (
@@ -112,11 +114,11 @@ export default function Header({ onToggleSidebar }: HeaderProps) {
           </button>
 
           {showNotifications && (
-            <div className="absolute right-0 mt-2 w-80 rounded-xl border border-surface-200 bg-white shadow-lg dark:border-surface-700 dark:bg-surface-800">
+            <div className="absolute right-0 mt-2 w-[min(20rem,calc(100vw-1.5rem))] rounded-xl border border-surface-200 bg-white shadow-lg dark:border-surface-700 dark:bg-surface-800">
               <div className="flex items-center justify-between border-b border-surface-200 px-4 py-3 dark:border-surface-700">
                 <p className="text-sm font-semibold text-surface-900 dark:text-surface-50">Notifications</p>
                 {unreadCount > 0 && (
-                  <button onClick={handleMarkAllRead} className="flex items-center gap-1 text-xs text-primary-600 hover:text-primary-700">
+                  <button onClick={handleMarkAllRead} className="flex min-h-11 items-center gap-1 px-2 text-xs text-primary-600 hover:text-primary-700">
                     <CheckCheck size={14} /> Mark all read
                   </button>
                 )}
@@ -163,7 +165,8 @@ export default function Header({ onToggleSidebar }: HeaderProps) {
         <div ref={profileRef} className="relative">
           <button
             onClick={() => setShowProfile(!showProfile)}
-            className="flex items-center gap-2 rounded-lg p-1.5 hover:bg-surface-100 dark:hover:bg-surface-700"
+            aria-label="Account menu"
+            className="flex min-h-11 items-center gap-2 rounded-lg px-1.5 hover:bg-surface-100 dark:hover:bg-surface-700"
           >
             <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary-600 text-xs font-bold text-white">
               {getUserInitials(user.first_name, user.last_name)}
@@ -178,7 +181,7 @@ export default function Header({ onToggleSidebar }: HeaderProps) {
           </button>
 
           {showProfile && (
-            <div className="absolute right-0 mt-2 w-56 rounded-xl border border-surface-200 bg-white shadow-lg dark:border-surface-700 dark:bg-surface-800">
+            <div className="absolute right-0 mt-2 w-[min(14rem,calc(100vw-1.5rem))] rounded-xl border border-surface-200 bg-white shadow-lg dark:border-surface-700 dark:bg-surface-800">
               <div className="border-b border-surface-200 px-4 py-3 dark:border-surface-700">
                 <p className="text-sm font-medium text-surface-900 dark:text-surface-50">
                   {user.first_name} {user.last_name}

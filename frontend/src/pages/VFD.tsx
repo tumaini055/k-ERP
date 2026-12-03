@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+﻿import { useState, useEffect, useCallback } from 'react';
 import toast from 'react-hot-toast';
 import { dataService } from '../services/dataService';
 import { formatCurrency, formatDateTime, getStatusLabel } from '../lib/utils';
@@ -20,6 +20,8 @@ const statusColors: Record<string, string> = {
 };
 
 const emptyConfig = {
+  provider: 'tra', provider_base_url: 'https://api.dirmvfd.co.tz', provider_api_key: '',
+  provider_client_id: '', provider_client_secret: '', provider_receipt_path: '/api/receipt',
   tin: '', vrn: '', business_name: '', business_address: '', tax_office: '', tax_region: '',
   efd_serial: '', certkey: '', regid: '', uin: '', receipt_code: '', cert_serial: '',
   cert_private_key: '', environment: 'test', api_username: '', api_password: '',
@@ -50,6 +52,8 @@ export default function VFD() {
   const [actionBusy, setActionBusy] = useState<string | null>(null);
 
   const [logAction, setLogAction] = useState('');
+
+  const isDirm = (config.provider || 'tra') === 'dirm';
 
   const refreshStatus = useCallback(async () => {
     try {
@@ -335,14 +339,22 @@ export default function VFD() {
 
           <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
             <div className="card">
-              <h3 className="mb-4 text-sm font-semibold text-surface-700 dark:text-surface-200">TRA Connection</h3>
+              <h3 className="mb-4 text-sm font-semibold text-surface-700 dark:text-surface-200">VFD Connection</h3>
               <div className="space-y-3 text-sm">
                 <div className="flex items-center justify-between">
-                  <span className="text-surface-500">Environment</span>
-                  <span className={`badge ${status?.environment === 'production' ? 'badge-danger' : 'badge-info'}`}>
-                    {status?.environment === 'production' ? 'PRODUCTION' : 'TEST'}
+                  <span className="text-surface-500">Provider</span>
+                  <span className={`badge ${isDirm ? 'badge-warning' : 'badge-info'}`}>
+                    {isDirm ? 'DIRM VFD' : 'DIRECT TRA'}
                   </span>
                 </div>
+                {!isDirm && (
+                  <div className="flex items-center justify-between">
+                    <span className="text-surface-500">Environment</span>
+                    <span className={`badge ${status?.environment === 'production' ? 'badge-danger' : 'badge-info'}`}>
+                      {status?.environment === 'production' ? 'PRODUCTION' : 'TEST'}
+                    </span>
+                  </div>
+                )}
                 <div className="flex items-center justify-between">
                   <span className="text-surface-500">API Token</span>
                   <span className={`badge ${status?.token_valid ? 'badge-success' : 'badge-danger'}`}>
@@ -375,9 +387,11 @@ export default function VFD() {
                 <button onClick={handleFetchToken} disabled={!!actionBusy} className="btn-secondary">
                   <KeyRound size={16} className="mr-1" /> Fetch Token
                 </button>
-                <button onClick={handleRegister} disabled={!!actionBusy} className="btn-primary">
-                  <ShieldCheck size={16} className="mr-1" /> Register VFD
-                </button>
+                {!isDirm && (
+                  <button onClick={handleRegister} disabled={!!actionBusy} className="btn-primary">
+                    <ShieldCheck size={16} className="mr-1" /> Register VFD
+                  </button>
+                )}
               </div>
             </div>
 
@@ -398,6 +412,60 @@ export default function VFD() {
       {/* ===== CONFIGURATION ===== */}
       {tab === 'config' && (
         <form onSubmit={handleSaveConfig} className="grid max-w-5xl grid-cols-1 gap-6 lg:grid-cols-2">
+          <div className="card lg:col-span-2">
+            <h3 className="mb-4 text-sm font-semibold text-surface-700 dark:text-surface-200">VFD Provider</h3>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div>
+                <label className="label">Provider</label>
+                <select className="input" value={config.provider || 'tra'} onChange={(e) => updateConfig('provider', e.target.value)}>
+                  <option value="tra">Direct TRA (own certificate)</option>
+                  <option value="dirm">DIRM VFD (vfd.dirmvfd.co.tz)</option>
+                </select>
+              </div>
+              {isDirm ? (
+                <>
+                  <div>
+                    <label className="label">DIRM API Base URL</label>
+                    <input className="input" value={config.provider_base_url || 'https://api.dirmvfd.co.tz'} onChange={(e) => updateConfig('provider_base_url', e.target.value)} placeholder="https://api.dirmvfd.co.tz" />
+                  </div>
+                  <div>
+                    <label className="label">DIRM API Key</label>
+                    <input className="input" type="password" value={config.provider_api_key || ''} onChange={(e) => updateConfig('provider_api_key', e.target.value)} placeholder={config.provider_api_key && config.provider_api_key.startsWith('â€¢â€¢') ? 'â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢' : 'Provided by DIRM (optional)'} />
+                  </div>
+                  <div>
+                    <label className="label">DIRM Account Email</label>
+                    <input className="input" value={config.api_username || ''} onChange={(e) => updateConfig('api_username', e.target.value)} placeholder="your@dirmvfd.co.tz account" />
+                  </div>
+                  <div>
+                    <label className="label">DIRM Account Password</label>
+                    <input className="input" type="password" value={config.api_password || ''} onChange={(e) => updateConfig('api_password', e.target.value)} placeholder={config.api_password && config.api_password.startsWith('â€¢â€¢') ? 'â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢' : ''} />
+                  </div>
+                  <div>
+                    <label className="label">OAuth Client ID</label>
+                    <input className="input" value={config.provider_client_id || ''} onChange={(e) => updateConfig('provider_client_id', e.target.value)} placeholder="Issued by DIRM" />
+                  </div>
+                  <div>
+                    <label className="label">OAuth Client Secret</label>
+                    <input className="input" type="password" value={config.provider_client_secret || ''} onChange={(e) => updateConfig('provider_client_secret', e.target.value)} placeholder={config.provider_client_secret && config.provider_client_secret.startsWith('â€¢â€¢') ? 'â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢' : 'Issued by DIRM'} />
+                  </div>
+                  <div>
+                    <label className="label">Receipt Endpoint Path</label>
+                    <input className="input" value={config.provider_receipt_path || '/api/receipt'} onChange={(e) => updateConfig('provider_receipt_path', e.target.value)} placeholder="/api/receipt" />
+                  </div>
+                </>
+              ) : (
+                <p className="text-xs text-surface-400 sm:col-span-2">
+                  Connect directly to TRA using your own certificate and VFD credentials (REGID, EFD serial, private key). Get API access from vfd.tra.go.tz or virtual.tra.go.tz.
+                </p>
+              )}
+            </div>
+            {isDirm && (
+              <p className="mt-3 text-xs text-surface-400">
+                DIRM manages TRA registration, signing and fiscal device credentials on your behalf â€” no TRA certificate or Register VFD step is needed. Ask DIRM for your API key / API documentation to complete the connection.
+              </p>
+            )}
+          </div>
+
           <div className="card">
             <h3 className="mb-4 text-sm font-semibold text-surface-700 dark:text-surface-200">Business Details</h3>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -428,6 +496,7 @@ export default function VFD() {
             </div>
           </div>
 
+          {!isDirm && (
           <div className="card">
             <h3 className="mb-4 text-sm font-semibold text-surface-700 dark:text-surface-200">VFD Device &amp; Credentials</h3>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -461,19 +530,21 @@ export default function VFD() {
               </div>
               <div>
                 <label className="label">API Password</label>
-                <input className="input" type="password" value={config.api_password || ''} onChange={(e) => updateConfig('api_password', e.target.value)} placeholder={config.api_password && config.api_password.startsWith('••') ? '••••••••••••' : ''} />
+                <input className="input" type="password" value={config.api_password || ''} onChange={(e) => updateConfig('api_password', e.target.value)} placeholder={config.api_password && config.api_password.startsWith('â€¢â€¢') ? 'â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢' : ''} />
               </div>
               <div className="sm:col-span-2">
                 <label className="label">Certificate Private Key (PEM / base64)</label>
-                <textarea className="input min-h-[90px] font-mono text-xs" value={config.cert_private_key || ''} onChange={(e) => updateConfig('cert_private_key', e.target.value)} placeholder={config.cert_private_key && config.cert_private_key.startsWith('••') ? '••••••••••••' : '-----BEGIN PRIVATE KEY-----...'} />
+                <textarea className="input min-h-[90px] font-mono text-xs" value={config.cert_private_key || ''} onChange={(e) => updateConfig('cert_private_key', e.target.value)} placeholder={config.cert_private_key && config.cert_private_key.startsWith('â€¢â€¢') ? 'â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢' : '-----BEGIN PRIVATE KEY-----...'} />
                 <p className="mt-1 text-xs text-surface-400">TRA certificate (.pfx) converted to PEM private key. Kept server-side only.</p>
               </div>
             </div>
           </div>
+          )}
 
           <div className="card lg:col-span-2">
             <h3 className="mb-4 text-sm font-semibold text-surface-700 dark:text-surface-200">Receipt Settings</h3>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
+              {!isDirm && (
               <div>
                 <label className="label">Environment</label>
                 <select className="input" value={config.environment || 'test'} onChange={(e) => updateConfig('environment', e.target.value)}>
@@ -481,6 +552,7 @@ export default function VFD() {
                   <option value="production">Production (vfd.tra.go.tz)</option>
                 </select>
               </div>
+              )}
               <div>
                 <label className="label">Receipt Prefix</label>
                 <input className="input" value={config.receipt_prefix || 'RCT'} onChange={(e) => updateConfig('receipt_prefix', e.target.value)} />
@@ -560,12 +632,12 @@ export default function VFD() {
                       </button>
                     </div>
                     {genItems.map((item, idx) => (
-                      <div key={idx} className="mb-2 grid grid-cols-12 gap-2">
-                        <input className="input col-span-4" placeholder="Description" value={item.description} onChange={(e) => { const items = [...genItems]; items[idx] = { ...items[idx], description: e.target.value }; setGenItems(items); }} />
-                        <input className="input col-span-2" type="number" min={1} placeholder="Qty" value={item.quantity} onChange={(e) => { const items = [...genItems]; items[idx] = { ...items[idx], quantity: Number(e.target.value) }; setGenItems(items); }} />
-                        <input className="input col-span-3" type="number" min={0} placeholder="Price" value={item.unit_price} onChange={(e) => { const items = [...genItems]; items[idx] = { ...items[idx], unit_price: Number(e.target.value) }; setGenItems(items); }} />
-                        <input className="input col-span-2" type="number" placeholder="VAT %" value={item.tax_rate} onChange={(e) => { const items = [...genItems]; items[idx] = { ...items[idx], tax_rate: Number(e.target.value) }; setGenItems(items); }} />
-                        <button type="button" onClick={() => setGenItems(genItems.filter((_, i) => i !== idx))} className="col-span-1 text-red-400 hover:text-red-600">
+                      <div key={idx} className="mb-2 grid grid-cols-2 gap-2 sm:grid-cols-12">
+                        <input className="input col-span-2 sm:col-span-4" placeholder="Description" value={item.description} onChange={(e) => { const items = [...genItems]; items[idx] = { ...items[idx], description: e.target.value }; setGenItems(items); }} />
+                        <input className="input col-span-1 sm:col-span-2" type="number" min={1} placeholder="Qty" value={item.quantity} onChange={(e) => { const items = [...genItems]; items[idx] = { ...items[idx], quantity: Number(e.target.value) }; setGenItems(items); }} />
+                        <input className="input col-span-1 sm:col-span-3" type="number" min={0} placeholder="Price" value={item.unit_price} onChange={(e) => { const items = [...genItems]; items[idx] = { ...items[idx], unit_price: Number(e.target.value) }; setGenItems(items); }} />
+                        <input className="input col-span-1 sm:col-span-2" type="number" placeholder="VAT %" value={item.tax_rate} onChange={(e) => { const items = [...genItems]; items[idx] = { ...items[idx], tax_rate: Number(e.target.value) }; setGenItems(items); }} />
+                        <button type="button" onClick={() => setGenItems(genItems.filter((_, i) => i !== idx))} className="icon-btn col-span-1 text-red-400 hover:text-red-600">
                           <X size={16} />
                         </button>
                       </div>
@@ -649,16 +721,16 @@ export default function VFD() {
                     <td>
                       <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
                         {(r.status === 'pending' || r.status === 'failed' || r.status === 'rejected') && (
-                          <button title="Submit to TRA" onClick={() => handleSubmitReceipt(r.id)} disabled={actionBusy === `submit-${r.id}`} className="rounded-lg p-1.5 text-accent-600 hover:bg-accent-50 dark:hover:bg-surface-700">
+                          <button title="Submit to TRA" onClick={() => handleSubmitReceipt(r.id)} disabled={actionBusy === `submit-${r.id}`} className="icon-btn text-accent-600 hover:bg-accent-50 dark:hover:bg-surface-700">
                             <ShieldCheck size={15} />
                           </button>
                         )}
                         {r.status !== 'voided' && (
-                          <button title="Void" onClick={() => handleVoidReceipt(r.id)} disabled={!!actionBusy} className="rounded-lg p-1.5 text-red-400 hover:bg-red-50 dark:hover:bg-surface-700">
+                          <button title="Void" onClick={() => handleVoidReceipt(r.id)} disabled={!!actionBusy} className="icon-btn text-red-400 hover:bg-red-50 dark:hover:bg-surface-700">
                             <Ban size={15} />
                           </button>
                         )}
-                        <button title="View" onClick={() => openReceipt(r.id)} className="rounded-lg p-1.5 text-surface-400 hover:bg-surface-100 dark:hover:bg-surface-700">
+                        <button title="View" onClick={() => openReceipt(r.id)} className="icon-btn text-surface-400 hover:bg-surface-100 dark:hover:bg-surface-700">
                           <ChevronRight size={15} />
                         </button>
                       </div>
@@ -727,7 +799,7 @@ export default function VFD() {
                 <h3 className="text-lg font-bold text-surface-900 dark:text-surface-50">Fiscal Receipt</h3>
                 <p className="font-mono text-sm text-surface-500">{selectedReceipt.receipt_number}</p>
               </div>
-              <button onClick={() => setSelectedReceipt(null)} className="rounded-lg p-1.5 text-surface-400 hover:bg-surface-100 dark:hover:bg-surface-700">
+              <button onClick={() => setSelectedReceipt(null)} className="icon-btn text-surface-400 hover:bg-surface-100 dark:hover:bg-surface-700">
                 <X size={18} />
               </button>
             </div>
@@ -879,11 +951,11 @@ function TaxRatesSection({ rates }: { rates: any[] }) {
                 <tr><td colSpan={4} className="py-8 text-center text-surface-400">No tax rates configured</td></tr>
               ) : localRates.map((r) => (
                 <tr key={r.id}>
-                  <td><input className="input !w-16 text-center font-mono" value={r.code} onChange={(e) => saveRate(r, 'code', e.target.value.toUpperCase())} /></td>
+                  <td><input className="input w-full text-center font-mono sm:!w-16" value={r.code} onChange={(e) => saveRate(r, 'code', e.target.value.toUpperCase())} /></td>
                   <td><input className="input" value={r.name} onChange={(e) => saveRate(r, 'name', e.target.value)} /></td>
-                  <td><input className="input !w-24" type="number" step="0.01" value={r.rate} onChange={(e) => saveRate(r, 'rate', Number(e.target.value))} /></td>
+                  <td><input className="input w-full sm:!w-24" type="number" step="0.01" value={r.rate} onChange={(e) => saveRate(r, 'rate', Number(e.target.value))} /></td>
                   <td>
-                    <select className="input !w-32" value={r.tra_tax_code} onChange={(e) => saveRate(r, 'tra_tax_code', Number(e.target.value))}>
+                    <select className="input w-full sm:!w-32" value={r.tra_tax_code} onChange={(e) => saveRate(r, 'tra_tax_code', Number(e.target.value))}>
                       <option value={1}>1 - Standard</option>
                       <option value={2}>2 - Special Rate</option>
                       <option value={3}>3 - Zero Rated</option>

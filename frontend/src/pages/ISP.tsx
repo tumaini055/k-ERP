@@ -487,7 +487,7 @@ export default function ISP() {
           <h1 className="page-title">ISP Subscriber Management</h1>
           <p className="page-subtitle">Manage internet packages, subscribers, and billing</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
           <div className="relative">
             <button onClick={() => setShowNotifDropdown(!showNotifDropdown)} className="btn-secondary relative">
               <Bell size={16} />
@@ -498,13 +498,13 @@ export default function ISP() {
               )}
             </button>
             {showNotifDropdown && (
-              <div className="absolute right-0 top-full mt-2 w-[380px] z-50">
+              <div className="absolute right-0 top-full mt-2 z-50 w-[min(23.75rem,calc(100vw-1.5rem))]">
                 <div className="rounded-xl border border-surface-200 bg-white shadow-xl dark:border-surface-700 dark:bg-surface-800 overflow-hidden">
                   <div className="flex items-center justify-between border-b border-surface-200 px-4 py-2.5 dark:border-surface-700">
                     <span className="text-sm font-semibold text-surface-700 dark:text-surface-200">
                       {expiringNotifs.length === 0 ? 'No notifications' : `${expiringNotifs.length} subscriber${expiringNotifs.length > 1 ? 's' : ''} need invoicing`}
                     </span>
-                    <button onClick={() => setShowNotifDropdown(false)} className="text-surface-400 hover:text-surface-600"><X size={14} /></button>
+                    <button onClick={() => setShowNotifDropdown(false)} className="icon-btn h-11 w-11 text-surface-400 hover:text-surface-600"><X size={14} /></button>
                   </div>
                   <div className="max-h-80 overflow-y-auto">
                     {expiringNotifs.length === 0 ? (
@@ -525,11 +525,11 @@ export default function ISP() {
                             </div>
                           </div>
                           <div className="flex items-center gap-1 shrink-0 ml-2">
-                            <button onClick={() => { openBillingForSub(s); setShowNotifDropdown(false); }} className="btn-primary text-[10px] py-1 px-2 whitespace-nowrap">
-                              <CreditCard size={10} className="mr-0.5" /> Invoice
+                            <button onClick={() => { openBillingForSub(s); setShowNotifDropdown(false); }} className="btn-primary min-h-11 px-2 text-xs whitespace-nowrap">
+                              <CreditCard size={12} className="mr-0.5" /> Invoice
                             </button>
-                            <button onClick={(e) => { e.stopPropagation(); dismissNotif(s.id); }} className="btn-secondary text-[10px] py-1 px-1.5" title="Dismiss">
-                              <X size={10} />
+                            <button onClick={(e) => { e.stopPropagation(); dismissNotif(s.id); }} className="btn-secondary min-h-11 min-w-11 px-1.5" title="Dismiss">
+                              <X size={12} />
                             </button>
                           </div>
                         </div>
@@ -538,7 +538,7 @@ export default function ISP() {
                   </div>
                   {expiringNotifs.length > 0 && (
                     <div className="border-t border-surface-200 px-4 py-2 dark:border-surface-700">
-                      <button onClick={() => { setDismissedNotifs([]); localStorage.removeItem('isp_dismissed_notifs'); }} className="text-xs text-primary-600 hover:underline">
+                      <button onClick={() => { setDismissedNotifs([]); localStorage.removeItem('isp_dismissed_notifs'); }} className="inline-flex min-h-11 items-center text-xs text-primary-600 hover:underline">
                         Clear dismissed
                       </button>
                     </div>
@@ -960,11 +960,11 @@ export default function ISP() {
                 <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-50">{sd.customer?.company_name || sd.customer?.contact_person || 'Subscriber'}</h2>
                 <p className="text-xs text-surface-500">{sd.subscriber_code}</p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center justify-end gap-2">
                 {editingSub ? (
                   <>
-                    <button onClick={saveSubDetail} className="btn-primary text-xs py-1.5 px-3"><CheckCircle2 size={14} className="mr-1" />Save</button>
-                    <button onClick={() => setEditingSub(false)} className="btn-secondary text-xs py-1.5 px-3">Cancel</button>
+                    <button onClick={saveSubDetail} className="btn-primary min-h-11 px-3 text-xs"><CheckCircle2 size={14} className="mr-1" />Save</button>
+                    <button onClick={() => setEditingSub(false)} className="btn-secondary min-h-11 px-3 text-xs">Cancel</button>
                   </>
                 ) : (
                   <button onClick={() => {
@@ -976,18 +976,18 @@ export default function ISP() {
                       notes: sd.notes || '',
                     });
                     setEditingSub(true);
-                  }} className="btn-secondary text-xs py-1.5 px-3">
+                  }} className="btn-secondary min-h-11 px-3 text-xs">
                     <Pencil size={14} className="mr-1" />Edit
                   </button>
                 )}
-                <button onClick={closeDetail} className="rounded-lg p-2 text-surface-400 hover:bg-surface-100"><X size={20} /></button>
+                <button onClick={closeDetail} className="icon-btn"><X size={20} /></button>
               </div>
             </div>
 
-            <div className="flex border-b border-surface-200 dark:border-surface-700">
+            <div className="flex overflow-x-auto whitespace-nowrap border-b border-surface-200 dark:border-surface-700">
               {(['overview', 'billing'] as const).map((t) => (
                 <button key={t} onClick={() => setDetailTab(t)}
-                  className={`flex-1 px-4 py-3 text-sm font-medium capitalize transition-colors border-b-2 ${
+                  className={`shrink-0 flex-1 px-4 py-3 text-sm font-medium capitalize transition-colors border-b-2 ${
                     detailTab === t ? 'border-primary-600 text-primary-600' : 'border-transparent text-surface-500 hover:text-surface-700'
                   }`}>
                   {t === 'overview' ? <><Users size={14} className="inline mr-1" />Overview</> : <><DollarSign size={14} className="inline mr-1" />Billing ({subBilling.length})</>}
@@ -998,12 +998,12 @@ export default function ISP() {
             <div className="p-5">
               {detailTab === 'overview' && (
                 <div className="space-y-5">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="min-w-0">
                       <select
                         value={sd.service_status}
                         onChange={(e) => updateSubStatus(sd.id, e.target.value)}
-                        className={`rounded border-0 px-2 py-0.5 text-xs font-medium cursor-pointer ${statusColors[sd.service_status]}`}>
+                        className={`min-h-11 rounded border-0 px-2 text-xs font-medium cursor-pointer ${statusColors[sd.service_status]}`}>
                         {serviceStatuses.map(s => <option key={s} value={s}>{getStatusLabel(s)}</option>)}
                       </select>
                     </div>
@@ -1023,10 +1023,10 @@ export default function ISP() {
                         months: 1,
                       });
                       setShowBillingModal(true);
-                    }} className="btn-primary text-xs py-1.5 px-3">
+                    }} className="btn-primary min-h-11 px-3 text-xs">
                       <CreditCard size={14} className="mr-1" /> Create Invoice
                     </button>
-                    <button onClick={() => openSmsForSub(sd)} className="btn-secondary text-xs py-1.5 px-3">
+                    <button onClick={() => openSmsForSub(sd)} className="btn-secondary min-h-11 px-3 text-xs">
                       <MessageSquare size={14} className="mr-1" /> SMS
                     </button>
                   </div>
@@ -1034,27 +1034,27 @@ export default function ISP() {
                   {editingSub ? (
                     <div>
                       <label className="label text-xs mb-1">Package</label>
-                      <div className="flex gap-2">
-                        <select className="input flex-1" value={editSubForm.package_id} onChange={e => setEditSubForm({...editSubForm, package_id: e.target.value})}>
+                      <div className="flex flex-wrap gap-2">
+                        <select className="input w-full min-w-0 flex-1 sm:w-auto" value={editSubForm.package_id} onChange={e => setEditSubForm({...editSubForm, package_id: e.target.value})}>
                           <option value="">Select package</option>
                           {packages.map(p => <option key={p.id} value={p.id}>{p.name} - {formatCurrency(p.price)}</option>)}
                         </select>
-                        <button type="button" onClick={() => setShowQuickPkg(true)} className="btn-secondary text-xs whitespace-nowrap px-3 py-1.5" title="Add new package">
+                        <button type="button" onClick={() => setShowQuickPkg(true)} className="btn-secondary min-h-11 whitespace-nowrap px-3 text-xs" title="Add new package">
                           <Plus size={14} className="mr-1" /> New
                         </button>
                       </div>
                       {showQuickPkg && (
                         <div className="mt-3 rounded-lg border border-accent-200 bg-accent-50 p-3 space-y-2 dark:border-accent-700 dark:bg-accent-900/20">
                           <p className="text-xs font-semibold text-accent-700 dark:text-accent-300">Quick Add Package</p>
-                          <div className="grid grid-cols-2 gap-2">
+                          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                             <input className="input text-xs" placeholder="Package name *" value={quickPkgForm.name} onChange={e => setQuickPkgForm({...quickPkgForm, name: e.target.value})} />
                             <input type="number" className="input text-xs" placeholder="Price *" value={quickPkgForm.price || ''} onChange={e => setQuickPkgForm({...quickPkgForm, price: Number(e.target.value)})} />
                             <input type="number" className="input text-xs" placeholder="Download Mbps" value={quickPkgForm.bandwidth_download || ''} onChange={e => setQuickPkgForm({...quickPkgForm, bandwidth_download: Number(e.target.value)})} />
                             <input type="number" className="input text-xs" placeholder="Upload Mbps" value={quickPkgForm.bandwidth_upload || ''} onChange={e => setQuickPkgForm({...quickPkgForm, bandwidth_upload: Number(e.target.value)})} />
                           </div>
-                          <div className="flex justify-end gap-2 pt-1">
-                            <button type="button" onClick={() => { setShowQuickPkg(false); setQuickPkgForm({ name: '', type: 'home', bandwidth_download: 0, bandwidth_upload: 0, bandwidth_unit: 'Mbps', price: 0, cost_price: 0, setup_fee: 0, billing_cycle: 'monthly', description: '' }); }} className="btn-secondary text-xs py-1 px-3">Cancel</button>
-                            <button type="button" onClick={handleQuickPkg} className="btn-primary text-xs py-1 px-3">Save Package</button>
+                          <div className="flex flex-wrap justify-end gap-2 pt-1">
+                            <button type="button" onClick={() => { setShowQuickPkg(false); setQuickPkgForm({ name: '', type: 'home', bandwidth_download: 0, bandwidth_upload: 0, bandwidth_unit: 'Mbps', price: 0, cost_price: 0, setup_fee: 0, billing_cycle: 'monthly', description: '' }); }} className="btn-secondary min-h-11 px-3 text-xs">Cancel</button>
+                            <button type="button" onClick={handleQuickPkg} className="btn-primary min-h-11 px-3 text-xs">Save Package</button>
                           </div>
                         </div>
                       )}
@@ -1071,16 +1071,16 @@ export default function ISP() {
                       {(() => {
                         const d = daysUntil(sd.paid_through_date);
                         return (
-                          <div className="mt-3 flex items-center justify-between border-t border-primary-200 pt-2 dark:border-primary-800">
+                          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-primary-200 pt-2 dark:border-primary-800">
                             <p className="text-xs text-primary-500">Package Expires</p>
                             {editingPayDate ? (
-                              <div className="flex items-center gap-1">
-                                <input type="date" className="input text-xs py-1 px-2 w-32" value={editPayDate} onChange={e => setEditPayDate(e.target.value)} />
-                                <button onClick={savePayDate} className="btn-primary text-xs py-1 px-2" title="Save"><CheckCircle2 size={12} /></button>
-                                <button onClick={() => setEditingPayDate(false)} className="btn-secondary text-xs py-1 px-2" title="Cancel"><X size={12} /></button>
+                              <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+                                <input type="date" className="input w-full text-xs sm:w-auto" value={editPayDate} onChange={e => setEditPayDate(e.target.value)} />
+                                <button onClick={savePayDate} className="btn-primary min-h-11 min-w-11 px-0" title="Save"><CheckCircle2 size={16} /></button>
+                                <button onClick={() => setEditingPayDate(false)} className="btn-secondary min-h-11 min-w-11 px-0" title="Cancel"><X size={16} /></button>
                               </div>
                             ) : (
-                              <div className="flex items-center gap-2">
+                              <div className="flex flex-wrap items-center gap-2">
                                 {d === null ? (
                                   <span className="text-xs font-medium text-primary-400">Not set</span>
                                 ) : (
@@ -1093,7 +1093,7 @@ export default function ISP() {
                                 )}
                                 <button
                                   onClick={() => { setEditPayDate(sd.paid_through_date || ''); setEditingPayDate(true); }}
-                                  className="rounded-md p-1.5 text-primary-500 transition-colors hover:bg-primary-100 hover:text-primary-700 dark:hover:bg-primary-900/40"
+                                  className="icon-btn text-primary-500 hover:text-primary-700"
                                   title="Edit expire date">
                                   <Pencil size={13} />
                                 </button>
@@ -1105,7 +1105,7 @@ export default function ISP() {
                     </div>
                   )}
 
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div><p className="text-xs text-surface-500">Customer</p><p className="text-sm font-medium">{sd.customer?.company_name || sd.customer?.contact_person || '-'}</p></div>
                     <div><p className="text-xs text-surface-500">Contact</p><p className="text-sm font-medium">{sd.customer?.phone || '-'}</p></div>
                     <div><p className="text-xs text-surface-500">Connection Type</p>{editingSub ? (
@@ -1120,14 +1120,14 @@ export default function ISP() {
                     <div>
                       <p className="text-xs text-surface-500">Package Expires</p>
                       {editingPayDate ? (
-                        <div className="flex items-center gap-1 mt-0.5">
-                          <input type="date" className="input text-xs py-1 px-2 w-36" value={editPayDate} onChange={e => setEditPayDate(e.target.value)} />
-                          <button onClick={savePayDate} className="btn-primary text-xs py-1 px-2"><CheckCircle2 size={12} /></button>
-                          <button onClick={() => setEditingPayDate(false)} className="btn-secondary text-xs py-1 px-2"><X size={12} /></button>
+                        <div className="mt-0.5 flex w-full flex-wrap items-center gap-2">
+                          <input type="date" className="input w-full text-xs sm:w-auto" value={editPayDate} onChange={e => setEditPayDate(e.target.value)} />
+                          <button onClick={savePayDate} className="btn-primary min-h-11 min-w-11 px-0"><CheckCircle2 size={16} /></button>
+                          <button onClick={() => setEditingPayDate(false)} className="btn-secondary min-h-11 min-w-11 px-0"><X size={16} /></button>
                         </div>
                       ) : (
                         <div>
-                          <button onClick={() => { setEditPayDate(sd.paid_through_date || ''); setEditingPayDate(true); }} className={`text-sm font-medium text-left hover:underline ${sd.paid_through_date && new Date(sd.paid_through_date) < new Date() ? 'text-red-500' : 'text-emerald-600'}`}>
+                          <button onClick={() => { setEditPayDate(sd.paid_through_date || ''); setEditingPayDate(true); }} className={`inline-flex min-h-11 items-center text-sm font-medium text-left hover:underline ${sd.paid_through_date && new Date(sd.paid_through_date) < new Date() ? 'text-red-500' : 'text-emerald-600'}`}>
                             {sd.paid_through_date ? formatDate(sd.paid_through_date) : 'Set date'}
                             <Pencil size={11} className="ml-1 inline text-surface-400" />
                           </button>
@@ -1172,7 +1172,7 @@ export default function ISP() {
 
               {detailTab === 'billing' && (
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-sm font-medium text-surface-700 dark:text-surface-300">Billing History</p>
                     <button onClick={() => {
                       const pkg = sd.package;
@@ -1190,12 +1190,12 @@ export default function ISP() {
                         months: 1,
                       });
                       setShowBillingModal(true);
-                    }} className="btn-primary text-xs py-1.5 px-3">
+                    }} className="btn-primary min-h-11 px-3 text-xs">
                       <Plus size={14} className="mr-1" /> New Invoice
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-3 text-center">
+                  <div className="grid grid-cols-1 gap-3 text-center sm:grid-cols-3">
                     <div className="rounded-lg border border-surface-200 p-3 dark:border-surface-700">
                       <p className="text-xs text-surface-400">Total Billed</p>
                       <p className="text-lg font-bold">{formatCurrency(subBilling.reduce((s, b) => s + Number(b.amount), 0))}</p>
@@ -1221,8 +1221,8 @@ export default function ISP() {
                         return (
                           <Fragment key={bill.id}>
                           <div className="rounded-lg border border-surface-200 p-3 dark:border-surface-700">
-                            <div className="flex items-start justify-between">
-                              <div className="flex-1 min-w-0">
+                              <div className="flex flex-wrap items-start justify-between gap-2">
+                                <div className="min-w-0 flex-1">
                                 <div className="flex items-center gap-2">
                                   <span className="text-sm font-medium">{formatCurrency(bill.amount)}</span>
                                   <span className={billStatusColors[bill.status]}>{getStatusLabel(bill.status)}</span>
@@ -1238,20 +1238,20 @@ export default function ISP() {
                                   <p className="text-xs text-surface-600 mt-1 italic">"{bill.description}"</p>
                                 )}
                               </div>
-                              <div className="flex gap-1">
-                                <button onClick={() => { setEditingBillId(bill.id); setEditDescription(bill.description || ''); }} className="btn-secondary text-xs py-1 px-2" title="Edit description">
+                              <div className="flex flex-wrap gap-1">
+                                <button onClick={() => { setEditingBillId(bill.id); setEditDescription(bill.description || ''); }} className="btn-secondary min-h-11 px-2 text-xs" title="Edit description">
                                   <span className="text-[10px]">Edit</span>
                                 </button>
-                                <button onClick={() => dataService.downloadISPBillingPdf(bill.id).catch(() => toast.error('Failed to download PDF'))} className="btn-secondary text-xs py-1 px-2" title="Download invoice PDF">
-                                  <Download size={12} />
+                                <button onClick={() => dataService.downloadISPBillingPdf(bill.id).catch(() => toast.error('Failed to download PDF'))} className="btn-secondary min-h-11 min-w-11 px-0" title="Download invoice PDF">
+                                  <Download size={14} />
                                 </button>
                                 {bill.paid_amount > 0 && (
-                                  <button onClick={() => dataService.downloadISPBillingReceiptPdf(bill.id).catch(() => toast.error('Failed to download receipt'))} className="btn-success text-xs py-1 px-2" title="Download receipt">
+                                  <button onClick={() => dataService.downloadISPBillingReceiptPdf(bill.id).catch(() => toast.error('Failed to download receipt'))} className="btn-success min-h-11 px-2 text-xs" title="Download receipt">
                                     <CheckCircle2 size={12} className="mr-0.5" />Receipt
                                   </button>
                                 )}
                                 {bill.status !== 'paid' && (
-                                  <button onClick={() => { setPayingBill(bill); setPayAmount(outstanding); setShowPayModal(true); }} className="btn-primary text-xs py-1 px-2">
+                                  <button onClick={() => { setPayingBill(bill); setPayAmount(outstanding); setShowPayModal(true); }} className="btn-primary min-h-11 px-2 text-xs">
                                     <CreditCard size={12} className="mr-1" />Pay
                                   </button>
                                 )}
@@ -1264,8 +1264,8 @@ export default function ISP() {
                                     loadStats();
                                     loadReceipts(receiptsSearch || undefined);
                                   } catch (error) { toast.error('Failed to delete invoice'); }
-                                }} className="btn-secondary text-xs py-1 px-2 text-red-500 hover:text-red-700" title="Delete invoice">
-                                  <X size={12} />
+                                }} className="btn-secondary min-h-11 min-w-11 px-0 text-red-500 hover:text-red-700" title="Delete invoice">
+                                  <X size={14} />
                                 </button>
                               </div>
                             </div>
@@ -1280,9 +1280,9 @@ export default function ISP() {
                                 value={editDescription}
                                 onChange={e => setEditDescription(e.target.value)}
                               />
-                              <div className="flex gap-2 mt-2">
-                                <button onClick={() => handleUpdateDescription(bill.id)} className="btn-primary text-xs py-1 px-3">Save</button>
-                                <button onClick={() => setEditingBillId(null)} className="btn-secondary text-xs py-1 px-3">Cancel</button>
+                              <div className="mt-2 flex flex-wrap gap-2">
+                                <button onClick={() => handleUpdateDescription(bill.id)} className="btn-primary min-h-11 px-3 text-xs">Save</button>
+                                <button onClick={() => setEditingBillId(null)} className="btn-secondary min-h-11 px-3 text-xs">Cancel</button>
                               </div>
                             </div>
                           )}
@@ -1307,7 +1307,7 @@ export default function ISP() {
               <button onClick={() => setShowPkgModal(false)} className="rounded-lg p-2 text-surface-400 hover:bg-surface-100"><X size={20} /></button>
             </div>
             <form onSubmit={handleSavePkg} className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="label">Package Name *</label>
                   <input className="input" value={pkgForm.name} onChange={e => setPkgForm({...pkgForm, name: e.target.value})} required />
@@ -1384,30 +1384,30 @@ export default function ISP() {
               <button onClick={() => setShowSubModal(false)} className="rounded-lg p-2 text-surface-400 hover:bg-surface-100"><X size={20} /></button>
             </div>
             <form onSubmit={handleSaveSub} className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="label">Customer *</label>
-                  <div className="flex gap-2">
-                    <select className="input flex-1" value={subForm.customer_id} onChange={e => { setSubForm({...subForm, customer_id: e.target.value}); loadCustomerSubs(e.target.value); }} required>
+                  <div className="flex flex-wrap gap-2">
+                    <select className="input w-full min-w-0 flex-1 sm:w-auto" value={subForm.customer_id} onChange={e => { setSubForm({...subForm, customer_id: e.target.value}); loadCustomerSubs(e.target.value); }} required>
                       <option value="">Select customer</option>
                       {customers.map((c: any) => <option key={c.id} value={c.id}>{c.company_name || c.contact_person}</option>)}
                     </select>
-                    <button type="button" onClick={() => setShowQuickCustomer(true)} className="btn-secondary text-xs whitespace-nowrap px-3 py-1.5" title="Add new customer">
+                    <button type="button" onClick={() => setShowQuickCustomer(true)} className="btn-secondary min-h-11 whitespace-nowrap px-3 text-xs" title="Add new customer">
                       <Plus size={14} className="mr-1" /> New
                     </button>
                   </div>
                   {showQuickCustomer && (
                     <div className="mt-3 rounded-lg border border-accent-200 bg-accent-50 p-3 space-y-2 dark:border-accent-700 dark:bg-accent-900/20">
                       <p className="text-xs font-semibold text-accent-700 dark:text-accent-300">Quick Add Customer</p>
-                      <div className="grid grid-cols-2 gap-2">
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                         <input className="input text-xs" placeholder="Company name" value={quickCustForm.company_name} onChange={e => setQuickCustForm({...quickCustForm, company_name: e.target.value})} />
                         <input className="input text-xs" placeholder="Contact person" value={quickCustForm.contact_person} onChange={e => setQuickCustForm({...quickCustForm, contact_person: e.target.value})} />
                         <input className="input text-xs" placeholder="Phone *" value={quickCustForm.phone} onChange={e => setQuickCustForm({...quickCustForm, phone: e.target.value})} />
                         <input className="input text-xs" placeholder="Email" value={quickCustForm.email} onChange={e => setQuickCustForm({...quickCustForm, email: e.target.value})} />
                       </div>
                       <input className="input text-xs w-full" placeholder="Address" value={quickCustForm.address} onChange={e => setQuickCustForm({...quickCustForm, address: e.target.value})} />
-                      <div className="flex justify-end gap-2 pt-1">
-                        <button type="button" onClick={() => { setShowQuickCustomer(false); setQuickCustForm({ company_name: '', contact_person: '', phone: '', email: '', address: '' }); }} className="btn-secondary text-xs py-1 px-3">Cancel</button>
+                      <div className="flex flex-wrap justify-end gap-2 pt-1">
+                        <button type="button" onClick={() => { setShowQuickCustomer(false); setQuickCustForm({ company_name: '', contact_person: '', phone: '', email: '', address: '' }); }} className="btn-secondary min-h-11 px-3 text-xs">Cancel</button>
                         <button type="button" onClick={async () => {
                           if (!quickCustForm.phone && !quickCustForm.company_name && !quickCustForm.contact_person) return toast.error('Enter company name, contact person, or phone');
                           try {
@@ -1420,7 +1420,7 @@ export default function ISP() {
                             setQuickCustForm({ company_name: '', contact_person: '', phone: '', email: '', address: '' });
                             toast.success('Customer created');
                           } catch (error) { toast.error('Failed to create customer'); }
-                        }} className="btn-primary text-xs py-1 px-3">Save Customer</button>
+                        }} className="btn-primary min-h-11 px-3 text-xs">Save Customer</button>
                       </div>
                     </div>
                   )}
@@ -1433,7 +1433,7 @@ export default function ISP() {
                   </select>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="label">Connection Type</label>
                   <select className="input" value={subForm.connection_type} onChange={e => setSubForm({...subForm, connection_type: e.target.value})}>
@@ -1451,7 +1451,7 @@ export default function ISP() {
                 <label className="label">Installation Address</label>
                 <textarea className="input" rows={2} value={subForm.installation_address} onChange={e => setSubForm({...subForm, installation_address: e.target.value})} />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="label">Static IP</label>
                   <input className="input" value={subForm.static_ip} onChange={e => setSubForm({...subForm, static_ip: e.target.value})} placeholder="192.168.1.1" />

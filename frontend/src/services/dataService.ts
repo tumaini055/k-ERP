@@ -1144,4 +1144,46 @@ export const dataService = {
     const { data } = await api.get('/vfd/logs', { params });
     return data;
   },
+
+  // Zoho Mail
+  async getMailConfig() {
+    const { data } = await api.get('/mail/config');
+    return data;
+  },
+  async saveMailConfig(body: any) {
+    const { data } = await api.put('/mail/config', body);
+    return data;
+  },
+  async testMailConnection(body?: any) {
+    const { data } = await api.post('/mail/test', body || {});
+    return data;
+  },
+  async getMailFolders() {
+    const { data } = await api.get('/mail/folders');
+    return data;
+  },
+  async getMailMessages(params?: any) {
+    const { data } = await api.get('/mail/messages', { params });
+    return data;
+  },
+  async getMailMessage(uid: number, params?: any) {
+    const { data } = await api.get(`/mail/messages/${uid}`, { params });
+    return data;
+  },
+  async setMailMessageRead(uid: number, isRead: boolean, params?: any) {
+    const { data } = await api.post(`/mail/messages/${uid}/read`, { is_read: isRead }, { params });
+    return data;
+  },
+  async getMailContacts() {
+    const { data } = await api.get('/mail/contacts');
+    return data;
+  },
+  async downloadMailAttachment(uid: number, index: number, params?: any) {
+    const { data } = await api.get(`/mail/messages/${uid}/attachments/${index}`, { params, responseType: 'blob' });
+    return data as Blob;
+  },
+  async sendMailMessage(body: any) {
+    const { data } = await api.post('/mail/send', body);
+    return data;
+  },
 };

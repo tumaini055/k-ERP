@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { dataService } from '../services/dataService';
 import { Customer } from '../types';
 import {
@@ -346,7 +346,7 @@ The letter will be formatted with:
           <div className="space-y-4 lg:col-span-1">
             <div className="card p-5">
               <h2 className="mb-4 text-sm font-semibold text-surface-800 dark:text-surface-200">Company Information</h2>
-              <p className="mb-3 text-xs text-surface-400">Prefilled from Settings — override for this presentation.</p>
+              <p className="mb-3 text-xs text-surface-400">Prefilled from Settings â€” override for this presentation.</p>
               <div className="space-y-3">
                 <div>
                   <label className="label">Company Name</label>

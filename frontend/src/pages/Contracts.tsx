@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { dataService } from '../services/dataService';
 import { ServiceContract, ContractRenewal, Customer, ContractStatus } from '../types';
 import { formatDate, formatCurrency, getStatusLabel } from '../lib/utils';
@@ -197,7 +197,7 @@ export default function Contracts() {
           <option value="all">All Types</option>
           {CONTRACT_TYPES.map(t => <option key={t} value={t}>{t.toUpperCase()}</option>)}
         </select>
-        <button onClick={() => { fetchContracts(); fetchExpiring(); }} className="btn-secondary btn-icon"><RefreshCw size={16} /></button>
+        <button onClick={() => { fetchContracts(); fetchExpiring(); }} className="btn-secondary icon-btn"><RefreshCw size={16} /></button>
       </div>
 
       {/* Table */}
@@ -245,7 +245,7 @@ export default function Contracts() {
             <div className="sticky top-0 z-10 flex items-center justify-between border-b border-surface-200 bg-white p-4 dark:border-surface-700 dark:bg-surface-800">
               <div>
                 <h2 className="text-lg font-semibold">{detail.contract_number}</h2>
-                <p className="text-xs text-surface-500">{detail.title} · {detail.customer?.company_name || 'No customer'}</p>
+                <p className="text-xs text-surface-500">{detail.title} Â· {detail.customer?.company_name || 'No customer'}</p>
               </div>
               <button onClick={closeDetail} className="rounded-lg p-2 text-surface-400 hover:bg-surface-100"><X size={20} /></button>
             </div>
@@ -370,7 +370,7 @@ export default function Contracts() {
             </div>
 
             <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="col-span-2">
                   <label className="label">Title</label>
                   <input type="text" className="input" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} required />
@@ -434,7 +434,7 @@ export default function Contracts() {
               <h2 className="text-lg font-semibold">Record Renewal</h2>
               <button onClick={() => setShowRenewal(false)} className="rounded-lg p-2 text-surface-400 hover:bg-surface-100"><X size={20} /></button>
             </div>
-            <p className="text-sm text-surface-500 mb-4">Contract: <strong>{detail.contract_number}</strong> — {detail.title}</p>
+            <p className="text-sm text-surface-500 mb-4">Contract: <strong>{detail.contract_number}</strong> â€” {detail.title}</p>
             <div className="space-y-4">
               <div>
                 <label className="label">Renewal Date</label>
@@ -442,7 +442,7 @@ export default function Contracts() {
                   onChange={e => setRenewalForm({ ...renewalForm, renewal_date: e.target.value })} required />
               </div>
               <div>
-                <label className="label">New Value (TSh) — optional</label>
+                <label className="label">New Value (TSh) â€” optional</label>
                 <input type="number" className="input" value={renewalForm.new_value}
                   onChange={e => setRenewalForm({ ...renewalForm, new_value: e.target.value })} />
               </div>

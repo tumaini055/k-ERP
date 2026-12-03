@@ -160,7 +160,7 @@ export default function Dashboard() {
           <h3 className="mb-4 text-sm font-semibold text-surface-900 dark:text-surface-50">Financial Summary</h3>
           {financial ? (
             <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="rounded-lg bg-blue-50 p-4 dark:bg-blue-900/20">
                   <p className="text-xs text-surface-500 dark:text-surface-400">Total Revenue</p>
                   <p className="text-lg font-bold text-blue-700 dark:text-blue-400">{formatCurrency(financial.total_revenue)}</p>

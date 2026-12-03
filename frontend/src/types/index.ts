@@ -585,3 +585,81 @@ export interface DeliveryNoteItem {
   sort_order?: number;
   created_at: string;
 }
+
+export interface MailConfig {
+  id?: string;
+  company_id?: string;
+  provider?: string;
+  username: string;
+  password: string;
+  from_name?: string;
+  from_address?: string;
+  imap_host?: string;
+  imap_port?: number;
+  imap_secure?: boolean;
+  smtp_host?: string;
+  smtp_port?: number;
+  smtp_secure?: boolean;
+  is_active?: boolean;
+  is_configured?: boolean;
+  last_error?: string | null;
+  last_connected_at?: string | null;
+}
+
+export interface MailAddress {
+  name: string;
+  address: string;
+}
+
+export interface MailAttachmentInfo {
+  index?: number;
+  filename: string;
+  mimeType: string;
+  size: number;
+  contentId?: string;
+  inline?: boolean;
+}
+
+export interface MailAttachmentUpload {
+  filename: string;
+  content: string;
+  mimeType: string;
+  size: number;
+}
+
+export interface MailContact {
+  name: string;
+  address: string;
+  count: number;
+  lastDate: string | null;
+  lastSubject: string;
+}
+
+export interface MailMessage {
+  id: string;
+  company_id?: string;
+  folder: string;
+  uid: number;
+  message_id?: string;
+  subject: string;
+  from_name?: string;
+  from_address?: string;
+  to_addresses?: MailAddress[];
+  cc_addresses?: MailAddress[];
+  date?: string;
+  snippet?: string;
+  body_text?: string;
+  body_html?: string;
+  attachments?: MailAttachmentInfo[];
+  flags?: string[];
+  is_read: boolean;
+  has_attachments: boolean;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface MailFolder {
+  name: string;
+  path: string;
+  specialUse?: string;
+}

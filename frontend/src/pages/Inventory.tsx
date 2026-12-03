@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { dataService } from '../services/dataService';
 import { Product } from '../types';
@@ -278,7 +278,7 @@ export default function Inventory() {
               {detailTab === 'overview' && (
                 <div className="space-y-5">
                   <div className="flex items-center gap-2">
-                    <button onClick={openEditProduct} className="btn-secondary text-xs py-1.5 px-3">
+                    <button onClick={openEditProduct} className="btn-secondary min-h-11 px-3 text-xs">
                       <Edit2 size={14} className="mr-1" /> Edit
                     </button>
                     <button onClick={() => { setShowStockInModal(true); }} className="btn-primary text-xs py-1.5 px-3">
@@ -289,7 +289,7 @@ export default function Inventory() {
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div><p className="text-xs text-surface-500">SKU</p><p className="text-sm font-medium">{productDetail.sku || '-'}</p></div>
                     <div><p className="text-xs text-surface-500">Category</p><p className="text-sm font-medium">{productDetail.category?.name || '-'}</p></div>
                     <div><p className="text-xs text-surface-500">Unit Price</p><p className="text-sm font-bold text-accent-600">{formatCurrency(productDetail.unit_price)}</p></div>
@@ -380,7 +380,7 @@ export default function Inventory() {
                             </div>
                             {tx.notes && <p className="text-xs text-surface-500 truncate">{tx.notes}</p>}
                             <p className="text-xs text-surface-400">
-                              {tx.user ? `${tx.user.first_name} ${tx.user.last_name}` : 'System'} · {formatDateTime(tx.created_at)}
+                              {tx.user ? `${tx.user.first_name} ${tx.user.last_name}` : 'System'} Â· {formatDateTime(tx.created_at)}
                             </p>
                           </div>
                         </div>
@@ -403,7 +403,7 @@ export default function Inventory() {
               <button onClick={() => setShowProductModal(false)} className="rounded-lg p-2 text-surface-400 hover:bg-surface-100"><X size={20} /></button>
             </div>
             <form onSubmit={handleSaveProduct} className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="label">SKU *</label>
                   <input className="input" value={productForm.sku} onChange={e => setProductForm({...productForm, sku: e.target.value})} required />
@@ -417,7 +417,7 @@ export default function Inventory() {
                 <label className="label">Description</label>
                 <textarea className="input" rows={2} value={productForm.description} onChange={e => setProductForm({...productForm, description: e.target.value})} />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="label">Category</label>
                   <select className="input" value={productForm.category_id} onChange={e => setProductForm({...productForm, category_id: e.target.value})}>
@@ -437,7 +437,7 @@ export default function Inventory() {
                   </select>
                 </div>
               </div>
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
                   <label className="label">Unit Price (TZS)</label>
                   <input type="number" className="input" value={productForm.unit_price || ''} onChange={e => setProductForm({...productForm, unit_price: Number(e.target.value)})} />

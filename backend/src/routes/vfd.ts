@@ -11,10 +11,49 @@ import {
   submitTraReceipt,
   toMoney,
 } from '../services/vfdTra';
+import {
+  DIRM_DEFAULT_BASE_URL,
+  fetchDirmToken,
+  getDirmEndpoints,
+  hasDirmCredentials,
+  submitDirmReceipt,
+} from '../services/vfdDirm';
 
 const router = Router();
 
 router.use(authenticate);
+
+export type VfdProviderName = 'tra' | 'dirm';
+
+function providerOf(config: any): VfdProviderName {
+  return config?.provider === 'dirm' ? 'dirm' : 'tra';
+}
+
+function resolveEndpoints(config: any) {
+  if (providerOf(config) === 'dirm') return getDirmEndpoints(config);
+  return TRA_ENDPOINTS[(config.environment as 'test' | 'production')] || TRA_ENDPOINTS.test;
+}
+
+async function fetchProviderToken(config: any): Promise<{ access_token: string; expires_in: number; token_type: string }> {
+  if (providerOf(config) === 'dirm') return fetchDirmToken(config);
+  return fetchTraToken(config as VFDConfig, resolveEndpoints(config));
+}
+
+async function ensureToken(config: any, companyId: string): Promise<string> {
+  // DIRM static API key mode: the key itself is the bearer token
+  if (providerOf(config) === 'dirm' && config.provider_api_key) return config.provider_api_key;
+
+  const tokenValid = config.token && config.token_expires_at && new Date(config.token_expires_at) > new Date();
+  if (tokenValid) return config.token;
+
+  const tokenRes = await fetchProviderToken(config);
+  const token = tokenRes.access_token;
+  await supabase
+    .from('vfd_configurations')
+    .update({ token, token_expires_at: new Date(Date.now() + (Number(tokenRes.expires_in) || 86399) * 1000).toISOString() })
+    .eq('company_id', companyId);
+  return token;
+}
 
 async function resolveCompanyId(userId: string, currentCompanyId?: string): Promise<string | null> {
   if (currentCompanyId) return currentCompanyId;
@@ -31,6 +70,8 @@ function sanitizeConfig(config: any): any {
   const copy = { ...config };
   if (copy.cert_private_key) copy.cert_private_key = copy.cert_private_key ? '••••••••••••' : '';
   if (copy.api_password) copy.api_password = copy.api_password ? '••••••••••••' : '';
+  if (copy.provider_api_key) copy.provider_api_key = copy.provider_api_key ? '••••••••••••' : '';
+  if (copy.provider_client_secret) copy.provider_client_secret = copy.provider_client_secret ? '••••••••••••' : '';
   return copy;
 }
 
@@ -115,6 +156,9 @@ router.put('/config', checkPermission('vfd', 'canEdit'), async (req: AuthRequest
     if (incoming.api_password === '••••••••••••' && existing?.api_password) {
       incoming.api_password = existing.api_password;
     }
+    if (incoming.provider_api_key === '••••••••••••' && existing?.provider_api_key) {
+      incoming.provider_api_key = existing.provider_api_key;
+    }
 
     delete incoming.id;
     delete incoming.created_at;
@@ -176,6 +220,8 @@ router.get('/status', checkPermission('vfd', 'canView'), async (req: AuthRequest
         token_valid: !!tokenValid,
         token_expires_at: config?.token_expires_at || null,
         environment: config?.environment || 'test',
+        provider: config?.provider || 'tra',
+        provider_base_url: config?.provider_base_url || DIRM_DEFAULT_BASE_URL,
         gc: config?.gc || 0,
         dc: config?.dc || 0,
         z_date: config?.z_date || null,
@@ -211,11 +257,12 @@ router.post('/token', checkPermission('vfd', 'canCreate'), async (req: AuthReque
       return;
     }
 
-    const endpoints = TRA_ENDPOINTS[(config.environment as 'test' | 'production')] || TRA_ENDPOINTS.test;
+    const provider = providerOf(config);
+    const endpoints = resolveEndpoints(config);
     const started = Date.now();
 
     try {
-      const token = await fetchTraToken(config as VFDConfig, endpoints);
+      const token = await fetchProviderToken(config);
       const expiresIn = Number(token.expires_in) || 86399;
       const expiresAt = new Date(Date.now() + expiresIn * 1000).toISOString();
 
@@ -235,7 +282,7 @@ router.post('/token', checkPermission('vfd', 'canCreate'), async (req: AuthReque
         createdBy: req.user!.id,
       });
 
-      res.json({ data: { token_type: token.token_type, expires_in: expiresIn, expires_at: expiresAt } });
+      res.json({ data: { token_type: token.token_type, expires_in: expiresIn, expires_at: expiresAt, provider } });
     } catch (error: any) {
       await logApi({
         companyId,
@@ -246,10 +293,10 @@ router.post('/token', checkPermission('vfd', 'canCreate'), async (req: AuthReque
         durationMs: Date.now() - started,
         createdBy: req.user!.id,
       });
-      res.status(400).json({ error: error.message || 'Failed to fetch TRA token' });
+      res.status(400).json({ error: error.message || `Failed to fetch ${provider === 'dirm' ? 'DIRM' : 'TRA'} token` });
     }
   } catch (error) {
-    res.status(500).json({ error: 'Failed to fetch TRA token' });
+    res.status(500).json({ error: 'Failed to fetch VFD token' });
   }
 });
 
@@ -266,7 +313,15 @@ router.post('/register', checkPermission('vfd', 'canCreate'), async (req: AuthRe
       return;
     }
 
-    const endpoints = TRA_ENDPOINTS[(config.environment as 'test' | 'production')] || TRA_ENDPOINTS.test;
+    if (providerOf(config) === 'dirm') {
+      res.status(400).json({
+        error:
+          'DIRM VFD manages TRA registration on your behalf. Registration with TRA is done by DIRM when your account is set up - no registration request is needed from this system.',
+      });
+      return;
+    }
+
+    const endpoints = resolveEndpoints(config);
     const started = Date.now();
 
     try {
@@ -344,11 +399,12 @@ router.post('/test-connection', checkPermission('vfd', 'canView'), async (req: A
       return;
     }
 
-    const endpoints = TRA_ENDPOINTS[(config.environment as 'test' | 'production')] || TRA_ENDPOINTS.test;
+    const provider = providerOf(config);
+    const endpoints = resolveEndpoints(config);
     const started = Date.now();
 
     try {
-      const token = await fetchTraToken(config as VFDConfig, endpoints);
+      await fetchProviderToken(config);
       await logApi({
         companyId,
         action: 'test',
@@ -357,7 +413,8 @@ router.post('/test-connection', checkPermission('vfd', 'canView'), async (req: A
         durationMs: Date.now() - started,
         createdBy: req.user!.id,
       });
-      res.json({ data: { connected: true, message: `Connected to TRA ${config.environment} environment` } });
+      const label = provider === 'dirm' ? `DIRM VFD (${endpoints.token})` : `TRA ${config.environment} environment`;
+      res.json({ data: { connected: true, message: `Connected to ${label}` } });
     } catch (error: any) {
       await logApi({
         companyId,
@@ -580,7 +637,7 @@ router.post('/receipts', checkPermission('vfd', 'canCreate'), async (req: AuthRe
     const znum = todayZ;
     const receiptNumber = `${config.receipt_prefix || 'RCT'}-${String(gc).padStart(6, '0')}`;
     const rctvnum = `${config.receipt_code || ''}${gc}`;
-    const verifyBase = TRA_ENDPOINTS[(config.environment as 'test' | 'production')]?.verify || TRA_ENDPOINTS.test.verify;
+    const verifyBase = resolveEndpoints(config).verify;
     const verificationUrl = `${verifyBase}${config.receipt_code || ''}${gc}_${timeStr.replace(/:/g, '')}`;
 
     const paymentType = mapPaymentType(payment_method);
@@ -690,38 +747,30 @@ router.post('/receipts', checkPermission('vfd', 'canCreate'), async (req: AuthRe
       .update({ gc, dc, z_date: dateStr })
       .eq('company_id', companyId);
 
-    const canSubmit = config.auto_submit !== false && !!config.cert_private_key && !!config.regid;
+    const isDirm = providerOf(config) === 'dirm';
+    const canSubmit =
+      config.auto_submit !== false &&
+      (isDirm ? hasDirmCredentials(config) : !!config.cert_private_key && !!config.regid);
 
     if (canSubmit) {
-      const tokenValid = !!config.token && !!config.token_expires_at && new Date(config.token_expires_at) > new Date();
-      let token = config.token;
-
-      if (!tokenValid) {
-        try {
-          const tokenRes = await fetchTraToken(
-            config as VFDConfig,
-            TRA_ENDPOINTS[(config.environment as 'test' | 'production')] || TRA_ENDPOINTS.test
-          );
-          token = tokenRes.access_token;
-          await supabase
-            .from('vfd_configurations')
-            .update({
-              token,
-              token_expires_at: new Date(Date.now() + (Number(tokenRes.expires_in) || 86399) * 1000).toISOString(),
-            })
-            .eq('company_id', companyId);
-        } catch {
-          token = '';
-        }
+      let token = '';
+      try {
+        token = await ensureToken(config, companyId);
+      } catch {
+        token = '';
       }
 
       if (token) {
-        const result = await submitTraReceipt(
-          config as VFDConfig,
-          TRA_ENDPOINTS[(config.environment as 'test' | 'production')] || TRA_ENDPOINTS.test,
-          receiptData,
-          token,
-          (req.body.signature_algorithm as 'sha1' | 'sha256') || 'sha1'
+        const endpoints = resolveEndpoints(config);
+        const result = (isDirm
+          ? submitDirmReceipt(config, receiptData, token).then((r) => ({ ok: r.ok, ack: r.ack }))
+          : submitTraReceipt(
+              config as VFDConfig,
+              endpoints,
+              receiptData,
+              token,
+              (req.body.signature_algorithm as 'sha1' | 'sha256') || 'sha1'
+            )
         ).catch(async (err: any) => {
           await supabase
             .from('vfd_receipts')
@@ -730,8 +779,9 @@ router.post('/receipts', checkPermission('vfd', 'canCreate'), async (req: AuthRe
           return null;
         });
 
-        if (result) {
-          const { ok, ack } = result;
+        const outcome = await result;
+        if (outcome) {
+          const { ok, ack } = outcome;
           await supabase
             .from('vfd_receipts')
             .update({
@@ -832,7 +882,7 @@ router.post('/receipts/:id/submit', checkPermission('vfd', 'canCreate'), async (
     }
 
     if (receipt.status === 'accepted') {
-      res.status(400).json({ error: 'Receipt already accepted by TRA' });
+      res.status(400).json({ error: 'Receipt already accepted' });
       return;
     }
 
@@ -842,30 +892,25 @@ router.post('/receipts/:id/submit', checkPermission('vfd', 'canCreate'), async (
       return;
     }
 
-    let token = config.token;
-    const tokenValid = config.token && config.token_expires_at && new Date(config.token_expires_at) > new Date();
-    if (!tokenValid) {
-      const endpoints = TRA_ENDPOINTS[(config.environment as 'test' | 'production')] || TRA_ENDPOINTS.test;
-      const tokenRes = await fetchTraToken(config as VFDConfig, endpoints);
-      token = tokenRes.access_token;
-      await supabase
-        .from('vfd_configurations')
-        .update({ token, token_expires_at: new Date(Date.now() + (Number(tokenRes.expires_in) || 86399) * 1000).toISOString() })
-        .eq('company_id', companyId);
+    const isDirm = providerOf(config) === 'dirm';
+    if (isDirm && !hasDirmCredentials(config)) {
+      res.status(400).json({ error: 'DIRM API key or account email/password is not configured' });
+      return;
     }
 
-    const endpoints = TRA_ENDPOINTS[(config.environment as 'test' | 'production')] || TRA_ENDPOINTS.test;
+    const token = await ensureToken(config, companyId);
+
+    const endpoints = resolveEndpoints(config);
     const started = Date.now();
     const signatureAlgorithm = (req.body.signature_algorithm as 'sha1' | 'sha256') || 'sha1';
 
     try {
-      const { ok, ack } = await submitTraReceipt(
-        config as VFDConfig,
-        endpoints,
-        requested.receiptData,
-        token,
-        signatureAlgorithm
-      );
+      const { ok, ack } = isDirm
+        ? await (async () => {
+            const r = await submitDirmReceipt(config, requested.receiptData, token);
+            return { ok: r.ok, ack: r.ack };
+          })()
+        : await submitTraReceipt(config as VFDConfig, endpoints, requested.receiptData, token, signatureAlgorithm);
 
       await supabase
         .from('vfd_receipts')

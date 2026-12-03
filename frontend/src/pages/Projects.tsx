@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { dataService } from '../services/dataService';
 import { Project, ProjectTask, ProjectMilestone } from '../types';
@@ -248,7 +248,7 @@ export default function Projects() {
   };
 
   const renderStats = () => (
-    <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-5">
+    <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
       <div className="card"><div className="flex items-center gap-3"><div className="stat-icon shrink-0 bg-blue-100 text-blue-600"><FolderKanban size={22} /></div><div className="min-w-0 overflow-hidden"><p className="stat-value truncate">{stats?.total || 0}</p><p className="stat-label">Total</p></div></div></div>
       <div className="card"><div className="flex items-center gap-3"><div className="stat-icon shrink-0 bg-yellow-100 text-yellow-600"><Clock size={22} /></div><div className="min-w-0 overflow-hidden"><p className="stat-value truncate">{stats?.in_progress || 0}</p><p className="stat-label">In Progress</p></div></div></div>
       <div className="card"><div className="flex items-center gap-3"><div className="stat-icon shrink-0 bg-accent-100 text-accent-600"><CheckCircle size={22} /></div><div className="min-w-0 overflow-hidden"><p className="stat-value truncate">{stats?.completed || 0}</p><p className="stat-label">Completed</p></div></div></div>
@@ -302,7 +302,7 @@ export default function Projects() {
                       </div>
                     </td>
                     <td><span className={statusStyles[project.status]}>{getStatusLabel(project.status)}</span></td>
-                    <td className="text-xs text-surface-400">{project.start_date ? formatDate(project.start_date) : '-'} {project.end_date ? `→ ${formatDate(project.end_date)}` : ''}</td>
+                    <td className="text-xs text-surface-400">{project.start_date ? formatDate(project.start_date) : '-'} {project.end_date ? `â†’ ${formatDate(project.end_date)}` : ''}</td>
                   </tr>
                 );
               })
@@ -382,7 +382,7 @@ export default function Projects() {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <p className="text-xs text-surface-500">Customer</p>
             <p className="text-sm font-medium text-surface-900 dark:text-surface-50">{p.customer?.company_name || '-'}</p>
@@ -419,7 +419,7 @@ export default function Projects() {
         {projectFinancials && (
           <div className="rounded-lg border border-surface-200 p-4 dark:border-surface-700">
             <p className="text-xs font-medium text-surface-500 mb-3">Profit &amp; Revenue</p>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <p className="text-xs text-surface-400">Expected Profit</p>
                 <p className="truncate text-sm font-semibold text-surface-900 dark:text-surface-50">{formatCurrency(projectFinancials.budget)}</p>
@@ -443,7 +443,7 @@ export default function Projects() {
                   <div className="space-x-2 flex flex-wrap gap-2">
                     <button
                       onClick={() => dataService.downloadProjectReport(p.id)}
-                      className="btn-secondary text-xs px-3 py-1.5"
+                      className="btn-secondary min-h-11 px-3 text-xs"
                     >
                       <FileText size={14} className="mr-1" /> Download PDF Report
                     </button>
@@ -451,7 +451,7 @@ export default function Projects() {
                       <select
                         value={selectedQuotationId}
                         onChange={(e) => setSelectedQuotationId(e.target.value)}
-                        className="input w-40 text-xs py-1"
+                        className="input w-full min-h-11 text-xs sm:w-40"
                       >
                         {projectQuotations.map((q: any) => (
                           <option key={q.id} value={q.id}>{q.invoice_number}</option>
@@ -460,7 +460,7 @@ export default function Projects() {
                     )}
                     <button
                       onClick={() => dataService.downloadProjectHandover(p.id, selectedQuotationId)}
-                      className="btn-primary text-xs px-3 py-1.5"
+                      className="btn-primary min-h-11 px-3 text-xs"
                     >
                       <FileText size={14} className="mr-1" /> Handover Document
                     </button>
@@ -471,7 +471,7 @@ export default function Projects() {
                   <p className="text-xs text-surface-400">Completion Action</p>
                   <button
                     onClick={() => updateProjectStatus(p.id, 'completed')}
-                    className="mt-1 btn-primary text-xs px-3 py-1.5"
+                    className="mt-1 btn-primary min-h-11 px-3 text-xs"
                   >
                     Complete & Track Revenue
                   </button>
@@ -489,13 +489,13 @@ export default function Projects() {
     const tasks = projectDetail.tasks || [];
     return (
       <div className="space-y-3">
-        <div className="flex gap-2">
-          <input className="input flex-1" placeholder="Task title..." value={taskForm.title} onChange={(e) => setTaskForm({ ...taskForm, title: e.target.value })} />
-          <select className="input w-32" value={taskForm.assigned_to} onChange={(e) => setTaskForm({ ...taskForm, assigned_to: e.target.value })}>
+        <div className="flex flex-wrap gap-2">
+          <input className="input min-w-full flex-1 sm:min-w-0" placeholder="Task title..." value={taskForm.title} onChange={(e) => setTaskForm({ ...taskForm, title: e.target.value })} />
+          <select className="input w-full sm:w-32" value={taskForm.assigned_to} onChange={(e) => setTaskForm({ ...taskForm, assigned_to: e.target.value })}>
             <option value="">Assign</option>
             {employees.map((e: any) => <option key={e.id} value={e.id}>{e.first_name} {e.last_name}</option>)}
           </select>
-          <button onClick={createTask} className="btn-primary"><Plus size={16} /></button>
+          <button onClick={createTask} className="icon-btn btn-primary"><Plus size={16} /></button>
         </div>
         <div className="space-y-1">
           {tasks.length === 0 && <p className="text-sm text-surface-400 text-center py-4">No tasks yet</p>}
@@ -535,7 +535,7 @@ export default function Projects() {
         </div>
         <div className="flex gap-2">
           <input className="input flex-1" placeholder="Milestone name..." value={milestoneForm.name} onChange={(e) => setMilestoneForm({ ...milestoneForm, name: e.target.value })} />
-          <input type="date" className="input w-36" value={milestoneForm.due_date} onChange={(e) => setMilestoneForm({ ...milestoneForm, due_date: e.target.value })} />
+          <input type="date" className="input w-full sm:w-36" value={milestoneForm.due_date} onChange={(e) => setMilestoneForm({ ...milestoneForm, due_date: e.target.value })} />
           <button onClick={createMilestone} className="btn-primary"><Plus size={16} /></button>
         </div>
         <div className="relative ml-2 space-y-0">
@@ -567,7 +567,7 @@ export default function Projects() {
     const expenses = projectDetail.expenses || [];
     return (
       <div className="space-y-4">
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-lg bg-purple-50 p-3 dark:bg-purple-900/20">
             <p className="text-xs text-surface-500">Expected Profit</p>
             <p className="truncate text-sm font-bold text-purple-700 dark:text-purple-400">{formatCurrency(projectFinancials.budget)}</p>
@@ -604,7 +604,7 @@ export default function Projects() {
 
         {!projectFinancials.is_completed && (
           <>
-            <div className="flex gap-2 flex-wrap">
+            <div className="flex flex-wrap gap-2">
               <select className="input w-40" value={expenseForm.category} onChange={(e) => setExpenseForm({ ...expenseForm, category: e.target.value })}>
                 <option value="">Category</option>
                 <option value="materials">Materials</option>
@@ -617,7 +617,7 @@ export default function Projects() {
               </select>
               <input className="input flex-1" placeholder="Description" value={expenseForm.description} onChange={(e) => setExpenseForm({ ...expenseForm, description: e.target.value })} />
               <input type="number" className="input w-28" placeholder="Amount" value={expenseForm.amount || ''} onChange={(e) => setExpenseForm({ ...expenseForm, amount: Number(e.target.value) })} />
-              <input type="date" className="input w-36" value={expenseForm.expense_date} onChange={(e) => setExpenseForm({ ...expenseForm, expense_date: e.target.value })} />
+              <input type="date" className="input w-full sm:w-36" value={expenseForm.expense_date} onChange={(e) => setExpenseForm({ ...expenseForm, expense_date: e.target.value })} />
               <button onClick={addExpense} className="btn-primary"><Plus size={16} className="mr-1" /> Add</button>
             </div>
 
@@ -645,7 +645,7 @@ export default function Projects() {
             </p>
             <button
               onClick={() => dataService.downloadProjectReport(projectDetail.id)}
-              className="mt-3 btn-secondary text-xs px-3 py-1.5"
+              className="mt-3 btn-secondary min-h-11 px-3 text-xs"
             >
               <FileText size={14} className="mr-1" /> Download PDF Report
             </button>
@@ -653,7 +653,7 @@ export default function Projects() {
               <select
                 value={selectedQuotationId}
                 onChange={(e) => setSelectedQuotationId(e.target.value)}
-                className="mt-3 input w-40 text-xs py-1 mx-1"
+                className="mt-3 input w-full min-h-11 text-xs sm:w-40 mx-1"
               >
                 {projectQuotations.map((q: any) => (
                   <option key={q.id} value={q.id}>{q.invoice_number}</option>
@@ -662,7 +662,7 @@ export default function Projects() {
             )}
             <button
               onClick={() => dataService.downloadProjectHandover(projectDetail.id, selectedQuotationId)}
-              className="mt-3 btn-primary text-xs px-3 py-1.5"
+              className="mt-3 btn-primary min-h-11 px-3 text-xs"
             >
               <FileText size={14} className="mr-1" /> Handover Document
             </button>
@@ -686,7 +686,7 @@ export default function Projects() {
                 ))}
               </div>
               <div className="mt-2 flex flex-wrap gap-2">
-                <label className="btn-secondary text-xs px-3 py-1.5 cursor-pointer">
+                <label className="btn-secondary min-h-11 px-3 text-xs cursor-pointer">
                   <Camera size={14} className="mr-1" /> Choose Photos (up to 4)
                   <input
                     type="file"
@@ -699,7 +699,7 @@ export default function Projects() {
                 <button
                   onClick={handleUploadPhotos}
                   disabled={uploadingPhotos || pendingPhotos.length === 0}
-                  className="btn-primary text-xs px-3 py-1.5 disabled:opacity-50"
+                  className="btn-primary min-h-11 px-3 text-xs disabled:opacity-50"
                 >
                   <Upload size={14} className="mr-1" /> {uploadingPhotos ? 'Uploading...' : 'Upload Photos'}
                 </button>
@@ -740,7 +740,7 @@ export default function Projects() {
     return (
       <div className="space-y-4">
         {/* Summary cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div className="rounded-lg bg-blue-50 p-3 dark:bg-blue-900/20">
             <p className="text-xs text-surface-500">Total Invoiced</p>
             <p className="truncate text-sm font-bold text-blue-700 dark:text-blue-400">{formatCurrency(projectInvoiceSummary.total_invoiced)}</p>
@@ -774,7 +774,7 @@ export default function Projects() {
                     <p className="text-sm font-bold">{formatCurrency(inv.total_amount)}</p>
                   </div>
                   <div className="flex items-center justify-between text-xs text-surface-400">
-                    <span>{inv.customer?.company_name || '—'} · {inv.issue_date?.split('T')[0] || inv.issue_date}</span>
+                    <span>{inv.customer?.company_name || 'â€”'} Â· {inv.issue_date?.split('T')[0] || inv.issue_date}</span>
                     <div className="flex items-center gap-3">
                       <span>Paid: <strong className="text-accent-600">{formatCurrency(inv.paid_amount)}</strong></span>
                       <span>Balance: <strong className={balance > 0 ? 'text-red-600' : 'text-accent-600'}>{formatCurrency(balance)}</strong></span>
@@ -789,7 +789,7 @@ export default function Projects() {
                           <div key={pmt.id} className="flex items-center justify-between text-xs">
                             <span className="flex items-center gap-1">
                               <CreditCard size={10} className="text-surface-400" />
-                              {pmt.payment_date?.split('T')[0]} · {pmt.payment_method}
+                              {pmt.payment_date?.split('T')[0]} Â· {pmt.payment_method}
                             </span>
                             <span className="font-medium text-accent-600">{formatCurrency(pmt.amount)}</span>
                           </div>
@@ -816,13 +816,13 @@ export default function Projects() {
         <div className="flex items-center justify-between">
           <p className="text-sm font-medium text-surface-900 dark:text-surface-50">Total: {totalHours}h</p>
         </div>
-        <div className="flex gap-2 flex-wrap">
-          <select className="input w-48" value={timeForm.task_id} onChange={(e) => setTimeForm({ ...timeForm, task_id: e.target.value })}>
+        <div className="flex flex-wrap gap-2">
+          <select className="input w-full sm:w-48" value={timeForm.task_id} onChange={(e) => setTimeForm({ ...timeForm, task_id: e.target.value })}>
             <option value="">Select task</option>
             {tasks.map((t: any) => <option key={t.id} value={t.id}>{t.title}</option>)}
           </select>
-          <input type="number" className="input w-20" placeholder="Hours" value={timeForm.hours || ''} onChange={(e) => setTimeForm({ ...timeForm, hours: Number(e.target.value) })} />
-          <input type="date" className="input w-36" value={timeForm.date} onChange={(e) => setTimeForm({ ...timeForm, date: e.target.value })} />
+          <input type="number" className="input w-full sm:w-20" placeholder="Hours" value={timeForm.hours || ''} onChange={(e) => setTimeForm({ ...timeForm, hours: Number(e.target.value) })} />
+          <input type="date" className="input w-full sm:w-36" value={timeForm.date} onChange={(e) => setTimeForm({ ...timeForm, date: e.target.value })} />
           <button onClick={logTime} className="btn-primary"><Timer size={16} className="mr-1" /> Log</button>
         </div>
         <div className="space-y-1">
@@ -831,7 +831,7 @@ export default function Projects() {
             <div key={e.id} className="flex items-center justify-between rounded-lg border border-surface-200 p-3 dark:border-surface-700">
               <div>
                 <p className="text-sm font-medium text-surface-900 dark:text-surface-50">{e.task?.title || 'General'}</p>
-                <p className="text-xs text-surface-400">{e.user?.first_name} {e.user?.last_name} · {formatDate(e.date)}</p>
+                <p className="text-xs text-surface-400">{e.user?.first_name} {e.user?.last_name} Â· {formatDate(e.date)}</p>
               </div>
               <p className="text-sm font-bold text-surface-900 dark:text-surface-50">{e.hours}h</p>
             </div>
@@ -879,21 +879,21 @@ export default function Projects() {
       {/* Project Detail Side Panel */}
       {selectedProject && projectDetail && (
         <div className="fixed inset-0 z-50 flex justify-end bg-black/30">
-          <div className="w-full max-w-xl bg-white shadow-xl overflow-y-auto dark:bg-surface-800">
+          <div className="h-full w-full max-w-xl overflow-y-auto bg-white shadow-xl dark:bg-surface-800">
             <div className="sticky top-0 z-10 flex items-center justify-between border-b border-surface-200 bg-white p-4 dark:border-surface-700 dark:bg-surface-800">
               <div>
                 <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-50">{projectDetail.name}</h2>
                 <p className="text-xs text-surface-500">{projectDetail.project_code}</p>
               </div>
               <div className="flex items-center gap-1">
-                <button onClick={() => handleDeleteProject(projectDetail.id)} className="rounded-lg p-2 text-red-400 hover:bg-red-50 hover:text-red-600"><Trash2 size={16} /></button>
-                <button onClick={closeDetail} className="rounded-lg p-2 text-surface-400 hover:bg-surface-100"><X size={20} /></button>
+                <button onClick={() => handleDeleteProject(projectDetail.id)} className="icon-btn text-red-400 hover:bg-red-50 hover:text-red-600"><Trash2 size={16} /></button>
+                <button onClick={closeDetail} className="icon-btn text-surface-400 hover:bg-surface-100"><X size={20} /></button>
               </div>
             </div>
 
-            <div className="flex border-b border-surface-200 dark:border-surface-700 overflow-x-auto">
+            <div className="no-scrollbar flex overflow-x-auto whitespace-nowrap border-b border-surface-200 dark:border-surface-700">
               {(['overview', 'tasks', 'milestones', 'time', 'expenses', 'invoices'] as const).map((t) => (
-                <button key={t} onClick={() => setDetailTab(t)} className={`whitespace-nowrap px-4 py-3 text-sm font-medium capitalize transition-colors border-b-2 ${detailTab === t ? 'border-primary-600 text-primary-600' : 'border-transparent text-surface-500 hover:text-surface-700'}`}>
+                <button key={t} onClick={() => setDetailTab(t)} className={`min-h-11 shrink-0 whitespace-nowrap px-4 py-3 text-sm font-medium capitalize transition-colors border-b-2 ${detailTab === t ? 'border-primary-600 text-primary-600' : 'border-transparent text-surface-500 hover:text-surface-700'}`}>
                   {t === 'overview' && <><BarChart3 size={14} className="inline mr-1" />Overview</>}
                   {t === 'tasks' && <><CheckCircle2 size={14} className="inline mr-1" />Tasks</>}
                   {t === 'milestones' && <><Target size={14} className="inline mr-1" />Milestones</>}
@@ -918,11 +918,11 @@ export default function Projects() {
 
       {/* Create/Edit Project Modal */}
       {showProjectModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl dark:bg-surface-800 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4">
+          <div className="my-auto w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl dark:bg-surface-800">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-50">{editingProject ? 'Edit Project' : 'New Project'}</h2>
-              <button onClick={() => setShowProjectModal(false)} className="rounded-lg p-2 text-surface-400 hover:bg-surface-100"><X size={20} /></button>
+              <button onClick={() => setShowProjectModal(false)} className="icon-btn text-surface-400 hover:bg-surface-100"><X size={20} /></button>
             </div>
             <form onSubmit={handleCreateProject} className="space-y-4">
               <div>
@@ -933,7 +933,7 @@ export default function Projects() {
                 <label className="label">Description</label>
                 <textarea className="input" rows={2} value={projectForm.description} onChange={(e) => setProjectForm({ ...projectForm, description: e.target.value })} />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="label">Category</label>
                   <select className="input" value={projectForm.category} onChange={(e) => setProjectForm({ ...projectForm, category: e.target.value })}>
@@ -957,7 +957,7 @@ export default function Projects() {
                   </select>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="label">Customer</label>
                   <select className="input" value={projectForm.customer_id} onChange={(e) => setProjectForm({ ...projectForm, customer_id: e.target.value })}>
@@ -973,7 +973,7 @@ export default function Projects() {
                   </select>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="label">Start Date</label>
                   <input type="date" className="input" value={projectForm.start_date} onChange={(e) => setProjectForm({ ...projectForm, start_date: e.target.value })} />
@@ -983,7 +983,7 @@ export default function Projects() {
                   <input type="date" className="input" value={projectForm.end_date} onChange={(e) => setProjectForm({ ...projectForm, end_date: e.target.value })} />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="label">Budget (TZS)</label>
                   <input type="number" className="input" value={projectForm.budget || ''} onChange={(e) => setProjectForm({ ...projectForm, budget: Number(e.target.value) })} />

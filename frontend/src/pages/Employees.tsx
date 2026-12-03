@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import { dataService } from '../services/dataService';
 import { User } from '../types';
@@ -343,7 +343,7 @@ export default function Employees() {
           <h1 className="page-title">Employee Management</h1>
           <p className="page-subtitle">Manage staff, contracts, attendance, and leave</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
           {isPasswordAdmin && (
             <button onClick={() => { setShowPwRequests(!showPwRequests); if (!showPwRequests) fetchPasswordRequests(); }} className="btn-secondary">
               <KeyRound size={16} className="mr-1" /> Password Requests
@@ -360,9 +360,9 @@ export default function Employees() {
 
       {showPwRequests && (
         <div className="mb-6 rounded-xl border border-surface-200 p-4 dark:border-surface-700">
-          <div className="flex items-center justify-between mb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <h3 className="text-sm font-semibold text-surface-900 dark:text-surface-50">Password Reset Requests</h3>
-            <button onClick={fetchPasswordRequests} className="btn-secondary text-xs py-1 px-2">
+            <button onClick={fetchPasswordRequests} className="btn-secondary min-h-11 text-xs px-3">
               <RefreshCw size={12} className="mr-1" /> Refresh
             </button>
           </div>
@@ -376,23 +376,23 @@ export default function Employees() {
                 const pending = r.status === 'pending';
                 const emp = r.user;
                 return (
-                  <div key={r.id} className="flex items-center justify-between rounded-lg border border-surface-200 p-3 dark:border-surface-700">
+                  <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-surface-200 p-3 dark:border-surface-700">
                     <div className="min-w-0">
                       <p className="text-sm font-medium text-surface-900 dark:text-surface-50">
                         {emp ? `${emp.first_name} ${emp.last_name}` : r.email}
                         {emp?.employee_id && <span className="ml-2 text-xs text-surface-400 font-mono">{emp.employee_id}</span>}
                       </p>
-                      <p className="text-xs text-surface-400">{emp?.email || r.email} · {emp?.role ? roleLabels[emp.role] || emp.role : ''}</p>
+                      <p className="text-xs text-surface-400">{emp?.email || r.email} Â· {emp?.role ? roleLabels[emp.role] || emp.role : ''}</p>
                       <p className="text-xs text-surface-400 mt-0.5">Requested {formatDateTime(r.created_at)}</p>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex flex-wrap items-center gap-2">
                       {pending ? (
                         <span className="badge-warning">Pending</span>
                       ) : (
                         <span className={r.status === 'completed' ? 'badge-success' : 'badge-info'}>{getStatusLabel(r.status)}</span>
                       )}
                       {pending && (
-                        <button onClick={() => openResetPassword({ id: r.user_id, first_name: emp?.first_name || '', last_name: emp?.last_name || '' })} className="btn-primary text-xs py-1.5 px-3">
+                        <button onClick={() => openResetPassword({ id: r.user_id, first_name: emp?.first_name || '', last_name: emp?.last_name || '' })} className="btn-primary min-h-11 text-xs px-3">
                           <KeyRound size={12} className="mr-1" /> Reset
                         </button>
                       )}
@@ -458,7 +458,7 @@ export default function Employees() {
                     {emp.first_name} {emp.last_name}
                   </p>
                   <p className="text-xs text-surface-500 truncate">{emp.position || roleLabels[emp.role] || emp.role}</p>
-                  <p className="text-xs text-surface-400 truncate">{emp.department || '-'}{c?.salary ? ` · ${formatCurrency(c.salary)}` : ''}</p>
+                  <p className="text-xs text-surface-400 truncate">{emp.department || '-'}{c?.salary ? ` Â· ${formatCurrency(c.salary)}` : ''}</p>
                 </div>
                 <div className="flex flex-col items-end gap-1">
                   <span className={emp.is_active ? 'badge-success' : 'badge-danger'}>
@@ -476,7 +476,7 @@ export default function Employees() {
       {selectedEmployee && employeeDetail && (
         <div className="fixed inset-0 z-50 flex justify-end bg-black/30">
           <div className="w-full max-w-xl bg-white shadow-xl overflow-y-auto dark:bg-surface-800">
-            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-surface-200 bg-white p-4 dark:border-surface-700 dark:bg-surface-800">
+            <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 border-b border-surface-200 bg-white p-4 dark:border-surface-700 dark:bg-surface-800">
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-100 text-sm font-bold text-primary-700 dark:bg-primary-900/30 dark:text-primary-400">
                   {getUserInitials(ed.first_name, ed.last_name)}
@@ -487,15 +487,15 @@ export default function Employees() {
                 </div>
               </div>
               <div className="flex items-center gap-1">
-                <button onClick={() => handleDeleteEmployee(ed.id)} className="rounded-lg p-2 text-red-400 hover:bg-red-50 hover:text-red-600"><Trash2 size={16} /></button>
-                <button onClick={closeDetail} className="rounded-lg p-2 text-surface-400 hover:bg-surface-100"><X size={20} /></button>
+                <button onClick={() => handleDeleteEmployee(ed.id)} className="icon-btn text-red-400 hover:text-red-600"><Trash2 size={16} /></button>
+                <button onClick={closeDetail} className="icon-btn"><X size={20} /></button>
               </div>
             </div>
 
-            <div className="flex border-b border-surface-200 dark:border-surface-700">
+            <div className="flex overflow-x-auto whitespace-nowrap border-b border-surface-200 dark:border-surface-700">
               {(['overview', 'contract', 'attendance', 'leave'] as const).map((t) => (
                 <button key={t} onClick={() => { setDetailTab(t); setEditing(false); setEditingContract(false); }}
-                  className={`flex-1 px-4 py-3 text-sm font-medium capitalize transition-colors border-b-2 ${
+                  className={`shrink-0 px-4 py-3 text-sm font-medium capitalize transition-colors border-b-2 ${
                     detailTab === t ? 'border-primary-600 text-primary-600' : 'border-transparent text-surface-500 hover:text-surface-700'
                   }`}>
                   {t === 'overview' && <><UserCircle size={14} className="inline mr-1" />Overview</>}
@@ -514,7 +514,7 @@ export default function Employees() {
                     <span className={ed.is_active ? 'badge-success' : 'badge-danger'}>
                       {ed.is_active ? 'Active' : 'Inactive'}
                     </span>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       {isPasswordAdmin && (
                         <button onClick={() => openResetPassword(ed)} className="btn-secondary text-xs py-1.5 px-3">
                           <KeyRound size={14} className="mr-1" /> Reset Password
@@ -557,7 +557,7 @@ export default function Employees() {
                             .map((p: any) => <option key={p.id} value={p.name}>{p.name}</option>)}
                         </select>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <input type="checkbox" id="is_active" checked={editForm.is_active} onChange={e => setEditForm({...editForm, is_active: e.target.checked})} className="rounded border-surface-300" />
                         <label htmlFor="is_active" className="text-sm text-surface-700 dark:text-surface-300">Active</label>
                       </div>
@@ -567,7 +567,7 @@ export default function Employees() {
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      <div className="grid grid-cols-2 gap-4">
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div><p className="text-xs text-surface-500">Employee ID</p><p className="text-sm font-medium">{ed.employee_id || '-'}</p></div>
                         <div><p className="text-xs text-surface-500">Role</p><p className="text-sm font-medium">{roleLabels[ed.role] || ed.role}</p></div>
                         <div><p className="text-xs text-surface-500">Department</p><p className="text-sm font-medium">{ed.department || '-'}</p></div>
@@ -660,7 +660,7 @@ export default function Employees() {
                       </div>
                       <div>
                         <label className="label">Working Hours</label>
-                        <input className="input" value={contractForm.working_hours} onChange={e => setContractForm({...contractForm, working_hours: e.target.value})} placeholder="e.g. Monday–Friday, 8:00 AM – 5:00 PM" />
+                        <input className="input" value={contractForm.working_hours} onChange={e => setContractForm({...contractForm, working_hours: e.target.value})} placeholder="e.g. Mondayâ€“Friday, 8:00 AM â€“ 5:00 PM" />
                       </div>
                       <div>
                         <label className="label">Leave Entitlement</label>
@@ -698,7 +698,7 @@ export default function Employees() {
                       </div>
                     </div>
                   ) : contract ? (
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <div><p className="text-xs text-surface-500">Contract No</p><p className="text-sm font-mono">{contract.contract_number || '-'}</p></div>
                       <div><p className="text-xs text-surface-500">Status</p><span className={contract.is_active ? 'badge-success' : 'badge-danger'}>{contract.is_active ? 'Active' : 'Inactive'}</span></div>
                       <div><p className="text-xs text-surface-500">Contract Type</p><p className="text-sm font-medium capitalize">{getStatusLabel(contract.contract_type)}</p></div>
@@ -815,12 +815,12 @@ export default function Employees() {
                         <div key={l.id} className="rounded-lg border border-surface-200 p-3 dark:border-surface-700">
                           <div className="flex items-start justify-between">
                             <div>
-                              <div className="flex items-center gap-2">
+                              <div className="flex flex-wrap items-center gap-2">
                                 <span className="text-sm font-medium capitalize">{l.leave_type} Leave</span>
                                 <span className={leaveStatusColors[l.status]}>{getStatusLabel(l.status)}</span>
                               </div>
                               <p className="text-xs text-surface-500 mt-0.5">
-                                {formatDate(l.start_date)} → {formatDate(l.end_date)}
+                                {formatDate(l.start_date)} â†’ {formatDate(l.end_date)}
                               </p>
                               {l.reason && <p className="text-xs text-surface-500 mt-1">{l.reason}</p>}
                               {l.approver && <p className="text-xs text-surface-400 mt-1">Approved by: {l.approver.first_name} {l.approver.last_name}</p>}
@@ -851,7 +851,7 @@ export default function Employees() {
               <button onClick={() => setShowAddModal(false)} className="rounded-lg p-2 text-surface-400 hover:bg-surface-100"><X size={20} /></button>
             </div>
             <form onSubmit={handleAddEmployee} className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="label">First Name *</label>
                   <input className="input" value={addForm.first_name} onChange={e => setAddForm({...addForm, first_name: e.target.value})} required />
@@ -861,7 +861,7 @@ export default function Employees() {
                   <input className="input" value={addForm.last_name} onChange={e => setAddForm({...addForm, last_name: e.target.value})} required />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="label">Email *</label>
                   <input type="email" className="input" value={addForm.email} onChange={e => setAddForm({...addForm, email: e.target.value})} required />
@@ -871,7 +871,7 @@ export default function Employees() {
                   <input className="input" value={addForm.phone} onChange={e => setAddForm({...addForm, phone: e.target.value})} />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="label">Employee ID</label>
                   <input className="input" value={addForm.employee_id} onChange={e => setAddForm({...addForm, employee_id: e.target.value})} />
@@ -886,7 +886,7 @@ export default function Employees() {
                   </div>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="label">Role</label>
                   <select className="input" value={addForm.role} onChange={e => setAddForm({...addForm, role: e.target.value})}>
@@ -957,7 +957,7 @@ export default function Employees() {
                 className="mt-0.5 rounded border-surface-300"
               />
               <span className="text-sm text-surface-600 dark:text-surface-300">
-                Temporary password — user must set their own new password on next login.
+                Temporary password â€” user must set their own new password on next login.
               </span>
             </label>
             {!isTemporary && (

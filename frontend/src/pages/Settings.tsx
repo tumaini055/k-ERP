@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { dataService } from '../services/dataService';
 import { CompanySettings } from '../types';
 import { Save, Building2, Receipt, Globe, RefreshCw, Plus, Pencil, Trash2, X, Check, Upload, Landmark, MessageSquare } from 'lucide-react';
@@ -65,7 +65,7 @@ export default function Settings() {
     try {
       const res = await dataService.updateSettings(settings);
       if (!res?.data?.settings) {
-        toast.error('Save failed — your account may have no company assigned');
+        toast.error('Save failed â€” your account may have no company assigned');
       } else {
         setSaved(true);
         setTimeout(() => setSaved(false), 3000);
@@ -166,12 +166,12 @@ export default function Settings() {
         </div>
       </div>
 
-      <div className="mb-6 flex gap-1 rounded-lg bg-surface-100 p-1 w-fit dark:bg-surface-800">
+      <div className="mb-6 flex w-full gap-1 overflow-x-auto whitespace-nowrap rounded-lg bg-surface-100 p-1 dark:bg-surface-800">
         {tabs.map((t) => (
           <button
             key={t.key}
             onClick={() => setTab(t.key)}
-            className={`rounded-md px-4 py-2 text-sm font-medium transition-colors ${
+            className={`shrink-0 rounded-md px-4 py-2 text-sm font-medium transition-colors ${
               tab === t.key
                 ? 'bg-white text-surface-900 shadow-sm dark:bg-surface-700 dark:text-surface-50'
                 : 'text-surface-500 hover:text-surface-700 dark:hover:text-surface-300'
@@ -237,7 +237,7 @@ export default function Settings() {
                     {settings.logo_url && (
                       <button
                         onClick={() => update('logo_url', '')}
-                        className="ml-2 text-xs text-red-600 hover:text-red-700"
+                        className="ml-2 min-h-11 text-xs text-red-600 hover:text-red-700"
                       >
                         Remove
                       </button>
@@ -381,7 +381,7 @@ export default function Settings() {
               <MessageSquare size={20} className="text-primary-600" />
               <h2 className="text-base font-semibold text-surface-900 dark:text-surface-50">SMS Configuration (Beem Africa)</h2>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label className="label">Beem Africa API Key *</label>
                 <input className="input" type="password" placeholder="Enter your Beem Africa API key" value={settings.beam_africa_api_key || ''} onChange={e => setSettings({...settings, beam_africa_api_key: e.target.value})} />
@@ -408,7 +408,7 @@ export default function Settings() {
                   toast.error(error?.response?.data?.error || 'Failed to load sender names');
                 }
                 setLoadingSenders(false);
-              }} disabled={loadingSenders} className="btn-secondary text-xs py-1.5 px-3">
+              }} disabled={loadingSenders} className="btn-secondary min-h-11 text-xs px-3">
                 {loadingSenders ? <RefreshCw size={14} className="animate-spin mr-1" /> : <RefreshCw size={14} className="mr-1" />}
                 Load Sender Names
               </button>
@@ -444,9 +444,9 @@ export default function Settings() {
               <h2 className="text-base font-semibold text-surface-900 dark:text-surface-50">Departments</h2>
             </div>
 
-            <div className="mb-4 flex gap-2">
-              <input className="input flex-1" placeholder="Department name" value={newDept.name} onChange={e => setNewDept({...newDept, name: e.target.value})} />
-              <input className="input w-24" placeholder="Code" value={newDept.code} onChange={e => setNewDept({...newDept, code: e.target.value})} />
+            <div className="mb-4 flex flex-wrap gap-2">
+              <input className="input w-full sm:w-auto sm:flex-1" placeholder="Department name" value={newDept.name} onChange={e => setNewDept({...newDept, name: e.target.value})} />
+              <input className="input w-full sm:w-auto" placeholder="Code" value={newDept.code} onChange={e => setNewDept({...newDept, code: e.target.value})} />
               <button onClick={handleAddDept} disabled={!newDept.name} className="btn-primary shrink-0">
                 <Plus size={16} className="mr-1" /> Add
               </button>
@@ -457,22 +457,22 @@ export default function Settings() {
             ) : (
               <div className="space-y-2">
                 {departments.map((dept: any) => (
-                  <div key={dept.id} className="flex items-center gap-3 rounded-lg border border-surface-200 p-3 dark:border-surface-700">
+                  <div key={dept.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-surface-200 p-3 dark:border-surface-700">
                     {editingDept === dept.id ? (
                       <>
-                        <input className="input flex-1 text-sm" value={editDeptForm.name} onChange={e => setEditDeptForm({...editDeptForm, name: e.target.value})} />
-                        <input className="input w-20 text-sm" placeholder="Code" value={editDeptForm.code} onChange={e => setEditDeptForm({...editDeptForm, code: e.target.value})} />
-                        <button onClick={() => handleEditDept(dept.id)} className="btn-primary text-xs py-1 px-2"><Check size={14} /></button>
-                        <button onClick={() => setEditingDept(null)} className="btn-secondary text-xs py-1 px-2"><X size={14} /></button>
+                        <input className="input w-full text-sm sm:w-auto sm:flex-1" value={editDeptForm.name} onChange={e => setEditDeptForm({...editDeptForm, name: e.target.value})} />
+                        <input className="input w-full text-sm sm:w-auto" placeholder="Code" value={editDeptForm.code} onChange={e => setEditDeptForm({...editDeptForm, code: e.target.value})} />
+                        <button onClick={() => handleEditDept(dept.id)} className="btn-primary min-h-11 text-xs"><Check size={14} /></button>
+                        <button onClick={() => setEditingDept(null)} className="btn-secondary min-h-11 text-xs"><X size={14} /></button>
                       </>
                     ) : (
                       <>
-                        <div className="flex-1">
+                        <div className="min-w-0 flex-1">
                           <p className="text-sm font-medium text-surface-900 dark:text-surface-50">{dept.name}</p>
                           {dept.code && <p className="text-xs text-surface-400">{dept.code}</p>}
                         </div>
-                        <button onClick={() => { setEditingDept(dept.id); setEditDeptForm({ name: dept.name, code: dept.code || '', description: dept.description || '' }); }} className="btn-secondary text-xs py-1 px-2"><Pencil size={14} /></button>
-                        <button onClick={() => handleDeleteDept(dept.id)} className="btn-secondary text-xs py-1 px-2 text-red-600"><Trash2 size={14} /></button>
+                        <button onClick={() => { setEditingDept(dept.id); setEditDeptForm({ name: dept.name, code: dept.code || '', description: dept.description || '' }); }} className="btn-secondary min-h-11 text-xs"><Pencil size={14} /></button>
+                        <button onClick={() => handleDeleteDept(dept.id)} className="btn-secondary min-h-11 text-xs text-red-600"><Trash2 size={14} /></button>
                       </>
                     )}
                   </div>
@@ -490,9 +490,9 @@ export default function Settings() {
               <h2 className="text-base font-semibold text-surface-900 dark:text-surface-50">Positions</h2>
             </div>
 
-            <div className="mb-4 flex gap-2">
-              <input className="input flex-1" placeholder="Position name" value={newPos.name} onChange={e => setNewPos({...newPos, name: e.target.value})} />
-              <select className="input w-40" value={newPos.department_id} onChange={e => setNewPos({...newPos, department_id: e.target.value})}>
+            <div className="mb-4 flex flex-wrap gap-2">
+              <input className="input w-full sm:w-auto sm:flex-1" placeholder="Position name" value={newPos.name} onChange={e => setNewPos({...newPos, name: e.target.value})} />
+              <select className="input w-full sm:w-auto" value={newPos.department_id} onChange={e => setNewPos({...newPos, department_id: e.target.value})}>
                 <option value="">No department</option>
                 {departments.map((d: any) => <option key={d.id} value={d.id}>{d.name}</option>)}
               </select>
@@ -506,25 +506,25 @@ export default function Settings() {
             ) : (
               <div className="space-y-2">
                 {positions.map((pos: any) => (
-                  <div key={pos.id} className="flex items-center gap-3 rounded-lg border border-surface-200 p-3 dark:border-surface-700">
+                  <div key={pos.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-surface-200 p-3 dark:border-surface-700">
                     {editingPos === pos.id ? (
                       <>
-                        <input className="input flex-1 text-sm" value={editPosForm.name} onChange={e => setEditPosForm({...editPosForm, name: e.target.value})} />
-                        <select className="input w-36 text-sm" value={editPosForm.department_id} onChange={e => setEditPosForm({...editPosForm, department_id: e.target.value})}>
+                        <input className="input w-full text-sm sm:w-auto sm:flex-1" value={editPosForm.name} onChange={e => setEditPosForm({...editPosForm, name: e.target.value})} />
+                        <select className="input w-full text-sm sm:w-auto" value={editPosForm.department_id} onChange={e => setEditPosForm({...editPosForm, department_id: e.target.value})}>
                           <option value="">No department</option>
                           {departments.map((d: any) => <option key={d.id} value={d.id}>{d.name}</option>)}
                         </select>
-                        <button onClick={() => handleEditPos(pos.id)} className="btn-primary text-xs py-1 px-2"><Check size={14} /></button>
-                        <button onClick={() => setEditingPos(null)} className="btn-secondary text-xs py-1 px-2"><X size={14} /></button>
+                        <button onClick={() => handleEditPos(pos.id)} className="btn-primary min-h-11 text-xs"><Check size={14} /></button>
+                        <button onClick={() => setEditingPos(null)} className="btn-secondary min-h-11 text-xs"><X size={14} /></button>
                       </>
                     ) : (
                       <>
-                        <div className="flex-1">
+                        <div className="min-w-0 flex-1">
                           <p className="text-sm font-medium text-surface-900 dark:text-surface-50">{pos.name}</p>
                           {pos.department && <p className="text-xs text-surface-400">{pos.department.name}</p>}
                         </div>
-                        <button onClick={() => { setEditingPos(pos.id); setEditPosForm({ name: pos.name, department_id: pos.department_id || '', description: pos.description || '' }); }} className="btn-secondary text-xs py-1 px-2"><Pencil size={14} /></button>
-                        <button onClick={() => handleDeletePos(pos.id)} className="btn-secondary text-xs py-1 px-2 text-red-600"><Trash2 size={14} /></button>
+                        <button onClick={() => { setEditingPos(pos.id); setEditPosForm({ name: pos.name, department_id: pos.department_id || '', description: pos.description || '' }); }} className="btn-secondary min-h-11 text-xs"><Pencil size={14} /></button>
+                        <button onClick={() => handleDeletePos(pos.id)} className="btn-secondary min-h-11 text-xs text-red-600"><Trash2 size={14} /></button>
                       </>
                     )}
                   </div>

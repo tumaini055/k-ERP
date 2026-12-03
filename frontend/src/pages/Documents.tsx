@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { dataService } from '../services/dataService';
 import { AppDocument, DocumentFolder } from '../types';
 import { formatDate, formatDateTime } from '../lib/utils';
@@ -149,7 +149,7 @@ export default function Documents() {
           <h1 className="page-title">Document Management</h1>
           <p className="page-subtitle">Store, organize, and manage all company documents</p>
         </div>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           <button onClick={() => setShowFolder(true)} className="btn-secondary">
             <Folder size={18} className="mr-1" /> New Folder
           </button>
@@ -165,7 +165,7 @@ export default function Documents() {
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-surface-400" />
           <input className="input pl-9" placeholder="Search documents..." value={search} onChange={e => setSearch(e.target.value)} />
         </div>
-        <select className="input w-36" value={typeFilter} onChange={e => setTypeFilter(e.target.value)}>
+        <select className="input w-full min-h-11 sm:w-36" value={typeFilter} onChange={e => setTypeFilter(e.target.value)}>
           <option value="all">All Types</option>
           {FILE_TYPES.map(t => <option key={t} value={t}>{t.toUpperCase()}</option>)}
         </select>
@@ -181,7 +181,7 @@ export default function Documents() {
             <Grid3X3 size={18} />
           </button>
         </div>
-        <button onClick={fetchAll} className="btn-secondary btn-icon"><RefreshCw size={16} /></button>
+        <button onClick={fetchAll} className="btn-secondary icon-btn"><RefreshCw size={16} /></button>
       </div>
 
       {/* Folder chips */}
@@ -270,11 +270,11 @@ export default function Documents() {
               <p className="text-sm font-medium text-center truncate">{d.name}</p>
               <p className="text-xs text-surface-400 text-center mt-1">
                 {d.type && <span className="capitalize">{d.type}</span>}
-                {d.file_size && <span> · {formatSize(d.file_size)}</span>}
+                {d.file_size && <span> Â· {formatSize(d.file_size)}</span>}
               </p>
               <div className="flex items-center justify-center gap-2 mt-3 pt-2 border-t border-surface-100 text-xs text-surface-400">
                 <span>v{d.version}</span>
-                <span>·</span>
+                <span>Â·</span>
                 <span>{formatDate(d.created_at)}</span>
               </div>
             </div>
@@ -291,7 +291,7 @@ export default function Documents() {
                 {fileIcon(detail.file_type)}
                 <div className="min-w-0">
                   <h2 className="text-lg font-semibold truncate max-w-[300px]">{detail.name}</h2>
-                  <p className="text-xs text-surface-500">v{detail.version} · {formatSize(detail.file_size)} · {detail.type || '—'}</p>
+                  <p className="text-xs text-surface-500">v{detail.version} Â· {formatSize(detail.file_size)} Â· {detail.type || 'â€”'}</p>
                 </div>
               </div>
               <button onClick={closeDetail} className="rounded-lg p-2 text-surface-400 hover:bg-surface-100"><X size={20} /></button>
@@ -301,11 +301,11 @@ export default function Documents() {
               {/* Actions */}
               <div className="flex flex-wrap gap-2">
                 <a href={detail.file_url} target="_blank" rel="noopener noreferrer"
-                  className="btn-primary text-xs py-1.5 px-3"><Download size={14} className="mr-1" /> Download</a>
+                  className="btn-primary min-h-11 px-3 text-xs"><Download size={14} className="mr-1" /> Download</a>
                 <button onClick={() => setShowVersionUpload(true)}
-                  className="btn-secondary text-xs py-1.5 px-3"><Upload size={14} className="mr-1" /> New Version</button>
+                  className="btn-secondary min-h-11 px-3 text-xs"><Upload size={14} className="mr-1" /> New Version</button>
                 <button onClick={() => setEditDoc({ ...detail })}
-                  className="btn-secondary text-xs py-1.5 px-3"><Edit2 size={14} className="mr-1" /> Edit</button>
+                  className="btn-secondary min-h-11 px-3 text-xs"><Edit2 size={14} className="mr-1" /> Edit</button>
                 <button onClick={() => handleDelete(detail.id)}
                   className="btn-secondary text-xs py-1.5 px-3 text-red-600 border-red-200 hover:bg-red-50">
                   <Trash2 size={14} className="mr-1" /> Delete
@@ -351,7 +351,7 @@ export default function Documents() {
                           <span className="text-xs font-mono font-bold text-primary-600 bg-primary-50 rounded px-2 py-0.5">v{v.version}</span>
                           <div>
                             <p className="text-sm">{v.change_notes || 'No notes'}</p>
-                            <p className="text-xs text-surface-400">{v.uploader ? `${v.uploader.first_name} ${v.uploader.last_name}` : '-'} · {formatDate(v.created_at)} · {formatSize(v.file_size)}</p>
+                            <p className="text-xs text-surface-400">{v.uploader ? `${v.uploader.first_name} ${v.uploader.last_name}` : '-'} Â· {formatDate(v.created_at)} Â· {formatSize(v.file_size)}</p>
                           </div>
                         </div>
                         <a href={v.file_url} target="_blank" rel="noopener noreferrer"
@@ -385,7 +385,7 @@ export default function Documents() {
                   if (f && !uploadForm.name) setUploadForm(p => ({ ...p, name: f.name.replace(/\.[^/.]+$/, '') }));
                 }} required />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="col-span-2">
                   <label className="label">Name</label>
                   <input type="text" className="input" value={uploadForm.name} onChange={e => setUploadForm({ ...uploadForm, name: e.target.value })} />
@@ -463,11 +463,11 @@ export default function Documents() {
                 <label className="label">Name</label>
                 <input type="text" className="input" value={editDoc.name} onChange={e => setEditDoc({ ...editDoc, name: e.target.value })} />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="label">Type</label>
                   <select className="input" value={editDoc.type || ''} onChange={e => setEditDoc({ ...editDoc, type: e.target.value })}>
-                    <option value="">—</option>
+                    <option value="">â€”</option>
                     {FILE_TYPES.map(t => <option key={t} value={t}>{t.toUpperCase()}</option>)}
                   </select>
                 </div>

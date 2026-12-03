@@ -23,16 +23,23 @@ import Profile from './pages/Profile';
 import OfficialLetters from './pages/OfficialLetters';
 import VFD from './pages/VFD';
 import DeliveryNotes from './pages/DeliveryNotes';
+import Mail from './pages/Mail';
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <AuthProvider>
         <Toaster
-          position="top-right"
+          position="top-center"
           toastOptions={{
             duration: 4000,
-            style: { borderRadius: '12px', fontSize: '14px' },
+            style: {
+              borderRadius: '12px',
+              fontSize: '14px',
+              maxWidth: 'calc(100vw - 2rem)',
+              background: 'var(--toast-bg)',
+              color: 'var(--toast-fg)',
+            },
           }}
         />
         <Routes>
@@ -59,6 +66,7 @@ export default function App() {
             <Route path="letters" element={<OfficialLetters />} />
             <Route path="vfd" element={<VFD />} />
             <Route path="delivery-notes" element={<DeliveryNotes />} />
+            <Route path="mail" element={<Mail />} />
           </Route>
         </Routes>
       </AuthProvider>

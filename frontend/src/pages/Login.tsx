@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { authService } from '../services/authService';
@@ -53,7 +53,7 @@ export default function Login() {
   };
 
   return (
-    <div className="relative flex min-h-screen overflow-hidden bg-gradient-to-br from-primary-950 via-primary-900 to-blue-950">
+    <div className="relative flex min-h-screen min-h-dvh overflow-y-auto bg-gradient-to-br from-primary-950 via-primary-900 to-blue-950">
       {/* Decorative background elements */}
       <div className="pointer-events-none absolute inset-0">
         <div className="absolute -left-32 -top-32 h-96 w-96 rounded-full bg-primary-500/10 blur-3xl" />
@@ -61,17 +61,17 @@ export default function Login() {
         <div className="absolute left-1/2 top-1/3 h-64 w-64 -translate-x-1/2 rounded-full bg-accent-500/5 blur-3xl" />
       </div>
 
-      <div className="relative flex w-full items-center justify-center px-4">
+      <div className="relative flex w-full items-center justify-center px-4 py-8 sm:py-12">
         <div className="w-full max-w-md">
           <div className="mb-10 text-center">
             <div className="mx-auto mb-5 flex h-24 w-24 items-center justify-center rounded-2xl bg-white/[0.08] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.1)] backdrop-blur-sm p-3 ring-1 ring-white/10">
               <img src="/logo.png" alt="K-CONNECT" className="h-full w-full object-contain drop-shadow-lg" />
             </div>
-            <h1 className="text-3xl font-extrabold tracking-tight text-white">K-CONNECT TECHNOLOGIES</h1>
+            <h1 className="text-xl font-extrabold tracking-tight text-white sm:text-3xl">K-CONNECT TECHNOLOGIES</h1>
             <p className="mt-2 text-sm font-medium text-primary-200/80">Enterprise Management System</p>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-white/[0.06] p-8 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] backdrop-blur-xl ring-1 ring-white/[0.06]">
+          <div className="rounded-2xl border border-white/10 bg-white/[0.06] p-5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] backdrop-blur-xl ring-1 ring-white/[0.06] sm:p-8">
             {view === 'login' ? (
               <form onSubmit={handleSubmit} className="space-y-5">
                 {error && (
@@ -100,14 +100,14 @@ export default function Login() {
                       type={showPassword ? 'text' : 'password'}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="block w-full rounded-xl border border-white/10 bg-white/[0.06] px-4 py-3 pr-12 text-sm text-white placeholder-primary-300 shadow-sm transition-all focus:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-500/30"
-                      placeholder="••••••••"
+                      className="block w-full rounded-xl border border-white/10 bg-white/[0.06] px-4 py-3 pr-14 text-sm text-white placeholder-primary-300 shadow-sm transition-all focus:border-primary-400 focus:outline-none focus:ring-2 focus:ring-primary-500/30"
+                      placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
                       required
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-primary-300 transition-colors hover:bg-white/5 hover:text-primary-100"
+                      className="absolute right-1.5 top-1/2 flex min-h-11 min-w-11 -translate-y-1/2 items-center justify-center rounded-lg p-1.5 text-primary-300 transition-colors hover:bg-white/5 hover:text-primary-100"
                     >
                       {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                     </button>
@@ -132,7 +132,7 @@ export default function Login() {
                 <button
                   type="button"
                   onClick={() => { setView('forgot'); setError(''); setForgotEmail(email); }}
-                  className="block w-full text-center text-sm font-medium text-primary-300 transition-colors hover:text-primary-100"
+                  className="flex min-h-11 w-full items-center justify-center py-3 text-center text-sm font-medium text-primary-300 transition-colors hover:text-primary-100"
                 >
                   Forgot password?
                 </button>
@@ -193,7 +193,7 @@ export default function Login() {
                     <button
                       type="button"
                       onClick={() => { setView('login'); setError(''); }}
-                      className="flex w-full items-center justify-center gap-1 text-sm font-medium text-primary-300 transition-colors hover:text-primary-100"
+                      className="flex min-h-11 w-full items-center justify-center gap-1 py-3 text-sm font-medium text-primary-300 transition-colors hover:text-primary-100"
                     >
                       <ArrowLeft size={14} /> Back to Sign In
                     </button>

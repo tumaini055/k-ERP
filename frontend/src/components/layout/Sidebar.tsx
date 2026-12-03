@@ -5,9 +5,8 @@ import {
   LayoutDashboard, Users, FolderKanban, Headphones,
   Package, Wifi, DollarSign, ShoppingCart, FileText,
   BarChart3, Settings,   UserCircle, Building2, FileSpreadsheet,
-  Calendar, Bell, ClipboardList, Clock, ChevronLeft, ChevronRight, User, PenSquare, Receipt, Truck,
+  Calendar, Bell, ClipboardList, Clock, ChevronLeft, ChevronRight, User, PenSquare, Receipt, Truck, Mail,
 } from 'lucide-react';
-import { useState } from 'react';
 
 const menuItems = [
   { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, roles: ['super_admin', 'ceo', 'managing_director', 'accountant', 'engineer', 'marketing_officer'] },
@@ -28,16 +27,19 @@ const menuItems = [
   { path: '/organization', label: 'Org Chart', icon: Building2, roles: ['super_admin', 'ceo', 'managing_director', 'accountant', 'engineer', 'marketing_officer'] },
   { path: '/reports', label: 'Reports', icon: BarChart3, roles: ['super_admin', 'ceo', 'managing_director', 'accountant'] },
   { path: '/vfd', label: 'TRA Receipts', icon: Receipt, roles: ['super_admin', 'ceo', 'managing_director', 'accountant'] },
+  { path: '/mail', label: 'Mail', icon: Mail, roles: ['super_admin', 'ceo', 'managing_director', 'accountant', 'engineer', 'marketing_officer'] },
 ];
 
 interface SidebarProps {
   mobileOpen: boolean;
   onClose: () => void;
+  collapsed: boolean;
+  onToggleCollapse: () => void;
 }
 
-export default function Sidebar({ mobileOpen, onClose }: SidebarProps) {
+export default function Sidebar({ mobileOpen, onClose, collapsed, onToggleCollapse }: SidebarProps) {
   const { user } = useAuth();
-  const [collapsed, setCollapsed] = useState(false);
+  const collapsedRail = collapsed && !mobileOpen;
 
   const filteredItems = menuItems.filter(
     (item) => user && item.roles.includes(user.role)
@@ -46,65 +48,73 @@ export default function Sidebar({ mobileOpen, onClose }: SidebarProps) {
   return (
     <>
       {mobileOpen && (
-        <div className="fixed inset-0 z-30 bg-black/50 lg:hidden" onClick={onClose} />
+        <div className="fixed inset-0 z-40 bg-black/50 backdrop-blur-[1px] lg:hidden" onClick={onClose} />
       )}
       <aside
         className={cn(
-          'fixed left-0 top-0 z-40 flex h-screen flex-col border-r border-surface-200 bg-white transition-all duration-300 dark:border-surface-700 dark:bg-surface-800',
-          collapsed ? 'w-16' : 'w-64',
+          'fixed left-0 top-0 z-50 flex h-screen h-dvh flex-col border-r border-surface-200 bg-white transition-all duration-300 dark:border-surface-700 dark:bg-surface-800',
+          collapsedRail ? 'w-16' : 'w-64',
           'max-lg:transition-transform max-lg:duration-300',
           mobileOpen ? 'max-lg:translate-x-0' : 'max-lg:-translate-x-full'
         )}
       >
-      <div className={cn('flex h-16 items-center border-b border-surface-200 px-4 dark:border-surface-700', collapsed ? 'justify-center' : 'justify-between')}>
-        {!collapsed && (
-          <div className="flex items-center gap-3 min-w-0">
-            <img src="/logo.png" alt="K-CONNECT" className="h-9 w-auto shrink-0" />
-            <span className="text-sm font-bold tracking-tight text-surface-900 dark:text-surface-50 truncate">K-CONNECT</span>
-          </div>
+      <div className={cn('flex h-16 items-center overflow-hidden border-b border-surface-200 px-3 dark:border-surface-700', collapsedRail ? 'justify-center' : 'justify-between')}>
+        {!collapsedRail ? (
+          <>
+            <div className="flex min-w-0 items-center gap-2">
+              <img src="/logo.png" alt="K-CONNECT" className="h-8 w-auto max-w-[92px] shrink-0 object-contain" />
+              <span className="truncate text-sm font-bold tracking-tight text-surface-900 dark:text-surface-50">K-CONNECT</span>
+            </div>
+            <button onClick={onToggleCollapse} aria-label="Collapse sidebar" className="icon-btn hidden lg:inline-flex">
+              <ChevronLeft size={18} />
+            </button>
+          </>
+        ) : (
+          <img src="/logo.png" alt="K-CONNECT" className="h-7 w-7 shrink-0 object-contain" />
         )}
-        {collapsed && (
-          <img src="/logo.png" alt="K-CONNECT" className="h-7 w-auto" />
-        )}
-        <button onClick={() => setCollapsed(!collapsed)} className="rounded-lg p-1.5 text-surface-400 hover:bg-surface-100 hover:text-surface-600 dark:hover:bg-surface-700 shrink-0">
-          {collapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
-        </button>
       </div>
 
-      <nav className="flex-1 space-y-1 overflow-y-auto p-3">
+      <nav className="flex-1 space-y-1 overflow-y-auto overscroll-contain p-3">
         {filteredItems.map((item) => (
           <NavLink
             key={item.path}
             to={item.path}
+            onClick={onClose}
             className={({ isActive }) =>
               cn(
                 'sidebar-link group',
                 isActive && 'active',
-                collapsed && 'justify-center px-2'
+                collapsedRail && 'justify-center px-2'
               )
             }
-            title={collapsed ? item.label : undefined}
+            title={collapsedRail ? item.label : undefined}
           >
-            <item.icon size={20} />
-            {!collapsed && <span>{item.label}</span>}
+            <item.icon size={20} className="shrink-0" />
+            {!collapsedRail && <span className="truncate">{item.label}</span>}
           </NavLink>
         ))}
       </nav>
 
-      {user && ['super_admin', 'ceo', 'managing_director', 'accountant', 'engineer', 'marketing_officer', 'customer'].includes(user.role) && (
-        <div className={cn('border-t border-surface-200 p-3 dark:border-surface-700', collapsed && 'flex justify-center')}>
+      <div className="border-t border-surface-200 p-3 dark:border-surface-700">
+        {collapsedRail && (
+          <button onClick={onToggleCollapse} aria-label="Expand sidebar" className="icon-btn mb-2 w-full">
+            <ChevronRight size={18} />
+          </button>
+        )}
+        {user && ['super_admin', 'ceo', 'managing_director', 'accountant', 'engineer', 'marketing_officer', 'customer'].includes(user.role) && (
           <NavLink
             to="/settings"
+            onClick={onClose}
             className={({ isActive }) =>
-              cn('sidebar-link', isActive && 'active', collapsed && 'justify-center px-2')
+              cn('sidebar-link', isActive && 'active', collapsedRail && 'justify-center px-2')
             }
-            title={collapsed ? 'Settings' : undefined}
+            title={collapsedRail ? 'Settings' : undefined}
           >
-            <Settings size={20} />
-            {!collapsed && <span>Settings</span>}
+            <Settings size={20} className="shrink-0" />
+            {!collapsedRail && <span className="truncate">Settings</span>}
           </NavLink>
-        </div>
-      )}
+        )}
+      </div>
       </aside>
     </>
   );
