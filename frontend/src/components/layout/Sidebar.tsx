@@ -5,7 +5,7 @@ import {
   LayoutDashboard, Users, FolderKanban, Headphones,
   Package, Wifi, DollarSign, ShoppingCart, FileText,
   BarChart3, Settings,   UserCircle, Building2, FileSpreadsheet,
-  Calendar, Bell, ClipboardList, Clock, ChevronLeft, ChevronRight, User, PenSquare, Receipt, Truck, Mail,
+  Calendar, Bell, ClipboardList, Clock, ChevronLeft, ChevronRight, User, PenSquare, Receipt, Truck, Mail, Wallet,
 } from 'lucide-react';
 
 const menuItems = [
@@ -28,6 +28,7 @@ const menuItems = [
   { path: '/reports', label: 'Reports', icon: BarChart3, roles: ['super_admin', 'ceo', 'managing_director', 'accountant'] },
   { path: '/vfd', label: 'TRA Receipts', icon: Receipt, roles: ['super_admin', 'ceo', 'managing_director', 'accountant'] },
   { path: '/mail', label: 'Mail', icon: Mail, roles: ['super_admin', 'ceo', 'managing_director', 'accountant', 'engineer', 'marketing_officer'] },
+  { path: '/payroll', label: 'Payroll', icon: Wallet, roles: ['super_admin', 'ceo', 'managing_director', 'accountant', 'engineer', 'marketing_officer'] },
 ];
 
 interface SidebarProps {

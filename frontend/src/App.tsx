@@ -24,6 +24,7 @@ import OfficialLetters from './pages/OfficialLetters';
 import VFD from './pages/VFD';
 import DeliveryNotes from './pages/DeliveryNotes';
 import Mail from './pages/Mail';
+import Payroll from './pages/Payroll';
 
 export default function App() {
   return (
@@ -67,6 +68,7 @@ export default function App() {
             <Route path="vfd" element={<VFD />} />
             <Route path="delivery-notes" element={<DeliveryNotes />} />
             <Route path="mail" element={<Mail />} />
+            <Route path="payroll" element={<Payroll />} />
           </Route>
         </Routes>
       </AuthProvider>

@@ -10,7 +10,7 @@
             "use": "@vercel/static-build",
             "config": {
                 "distDir": "frontend/dist",
-                "buildCommand": "cd frontend && npm install && npm run build"
+                "buildCommand": "npm --prefix frontend install --include=dev && npm --prefix frontend run build"
             }
         }
     ],

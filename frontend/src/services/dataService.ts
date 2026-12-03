@@ -354,6 +354,62 @@ export const dataService = {
     return data;
   },
 
+  // Payroll
+  async getPayroll(params?: any) {
+    const { data } = await api.get('/payroll', { params });
+    return data;
+  },
+  async getPayrollSummary(params?: any) {
+    const { data } = await api.get('/payroll/summary', { params });
+    return data;
+  },
+  async generatePayroll(body: any) {
+    const { data } = await api.post('/payroll/generate', body);
+    return data;
+  },
+  async updatePayroll(id: string, body: any) {
+    const { data } = await api.put(`/payroll/${id}`, body);
+    return data;
+  },
+  async approvePayroll(id: string) {
+    const { data } = await api.post(`/payroll/${id}/approve`);
+    return data;
+  },
+  async markPayrollPaid(id: string, body?: any) {
+    const { data } = await api.post(`/payroll/${id}/pay`, body || {});
+    return data;
+  },
+  async deletePayroll(id: string) {
+    const { data } = await api.delete(`/payroll/${id}`);
+    return data;
+  },
+  async downloadPayrollPdf(id: string) {
+    try {
+      const token = localStorage.getItem('token');
+      const res = await fetch(`/api/payroll/${id}/pdf`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(errText || `Download failed: ${res.status}`);
+      }
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const contentDisp = res.headers.get('content-disposition');
+      const match = contentDisp?.match(/filename="(.+?)"/);
+      a.download = match ? match[1] : `payslip-${id}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      console.error('Payslip PDF download failed:', err);
+      throw err;
+    }
+  },
+
   // ISP
   async getISPPackages(params?: any) {
     const { data } = await api.get('/isp/packages', { params });

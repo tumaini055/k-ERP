@@ -292,6 +292,49 @@ export interface ContractRenewal {
 
 export type ContractStatus = 'active' | 'expired' | 'terminated' | 'pending';
 
+export interface PayrollRecord {
+  id: string;
+  company_id?: string;
+  user_id: string;
+  period_month: number;
+  period_year: number;
+  basic_salary: number;
+  allowances: number;
+  deductions: number;
+  tax: number;
+  gross_salary?: number;
+  net_salary: number;
+  payment_date?: string;
+  status: 'pending' | 'approved' | 'paid' | 'cancelled';
+  payslip_number?: string;
+  notes?: string;
+  working_days?: number;
+  present_days?: number;
+  absent_days?: number;
+  leave_days?: number;
+  created_by?: string;
+  approved_by?: string;
+  paid_by?: string;
+  created_at: string;
+  updated_at?: string;
+  employee?: Partial<User>;
+  creator?: Partial<User>;
+  approver?: Partial<User>;
+  payer?: Partial<User>;
+}
+
+export interface PayrollSummary {
+  total_records: number;
+  total_gross: number;
+  total_deductions: number;
+  total_tax: number;
+  total_net: number;
+  pending_count: number;
+  approved_count: number;
+  paid_count: number;
+  cancelled_count: number;
+}
+
 export interface DashboardStats {
   total_customers: number;
   active_projects: number;

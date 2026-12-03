@@ -30,6 +30,7 @@ import letterRoutes from './routes/letters';
 import vfdRoutes from './routes/vfd';
 import deliveryRoutes from './routes/delivery';
 import mailRoutes from './routes/mail';
+import payrollRoutes from './routes/payroll';
 import supabase from './config/supabase';
 
 const app = express();
@@ -91,6 +92,7 @@ app.use(`${apiPrefix}/letters`, letterRoutes);
 app.use(`${apiPrefix}/vfd`, vfdRoutes);
 app.use(`${apiPrefix}/delivery-notes`, deliveryRoutes);
 app.use(`${apiPrefix}/mail`, mailRoutes);
+app.use(`${apiPrefix}/payroll`, payrollRoutes);
 
 app.get(`${apiPrefix}/health`, (_req, res) => {
   res.json({
