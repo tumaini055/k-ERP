@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from './context/AuthContext';
 import AppLayout from './components/layout/AppLayout';
+import InstallPWAButton from './components/InstallPWAButton';
 import Login from './pages/Login';
 import ForcePasswordChange from './pages/ForcePasswordChange';
 import Dashboard from './pages/Dashboard';
@@ -43,6 +44,7 @@ export default function App() {
             },
           }}
         />
+        <InstallPWAButton />
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/force-password-change" element={<ForcePasswordChange />} />
