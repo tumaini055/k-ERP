@@ -78,7 +78,7 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {statCards.map((stat) => (
           <div key={stat.label} className="card">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="text-sm text-surface-500 dark:text-surface-400">{stat.label}</p>
                 <p className="stat-value mt-1">{stat.value}</p>

@@ -130,17 +130,17 @@ export default function Attendance() {
           <h1 className="page-title">Attendance Register</h1>
           <p className="page-subtitle">Record and manage daily employee attendance</p>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <button onClick={fetchAttendance} className="btn-secondary">
+        <div className="grid w-full grid-cols-1 gap-3 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
+          <button onClick={fetchAttendance} className="btn-secondary w-full sm:w-auto">
             <RefreshCw size={16} className="mr-1" /> Refresh
           </button>
-          <div className="relative">
+          <div className="relative w-full sm:w-auto">
             <CalendarDays size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-surface-400" />
             <input
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="input pl-10 w-auto"
+              className="input w-full pl-10 sm:w-auto"
             />
           </div>
         </div>

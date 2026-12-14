@@ -222,7 +222,7 @@ export default function SupportTickets() {
 
       {/* Ticket Detail Side Panel */}
       {selectedTicket && ticketDetail && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/30">
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/40">
           <div className="w-full max-w-xl bg-white shadow-xl overflow-y-auto dark:bg-surface-800">
             <div className="sticky top-0 z-10 flex items-center justify-between border-b border-surface-200 bg-white p-4 dark:border-surface-700 dark:bg-surface-800">
               <div>
@@ -356,7 +356,7 @@ export default function SupportTickets() {
       {showNewTicketModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
           <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl dark:bg-surface-800 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6">
               <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-50">New Support Ticket</h2>
               <button onClick={() => setShowNewTicketModal(false)} className="rounded-lg p-2 text-surface-400 hover:bg-surface-100"><X size={20} /></button>
             </div>

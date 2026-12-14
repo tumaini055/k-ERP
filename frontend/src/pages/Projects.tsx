@@ -530,10 +530,10 @@ export default function Projects() {
     const completedCount = sorted.filter(m => m.is_completed).length;
     return (
       <div className="space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-surface-500">{completedCount}/{sorted.length} completed</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <input className="input flex-1" placeholder="Milestone name..." value={milestoneForm.name} onChange={(e) => setMilestoneForm({ ...milestoneForm, name: e.target.value })} />
           <input type="date" className="input w-full sm:w-36" value={milestoneForm.due_date} onChange={(e) => setMilestoneForm({ ...milestoneForm, due_date: e.target.value })} />
           <button onClick={createMilestone} className="btn-primary"><Plus size={16} /></button>
@@ -605,7 +605,7 @@ export default function Projects() {
         {!projectFinancials.is_completed && (
           <>
             <div className="flex flex-wrap gap-2">
-              <select className="input w-40" value={expenseForm.category} onChange={(e) => setExpenseForm({ ...expenseForm, category: e.target.value })}>
+              <select className="input w-full sm:w-40" value={expenseForm.category} onChange={(e) => setExpenseForm({ ...expenseForm, category: e.target.value })}>
                 <option value="">Category</option>
                 <option value="materials">Materials</option>
                 <option value="equipment">Equipment</option>
@@ -765,7 +765,7 @@ export default function Projects() {
               const balance = Number(inv.total_amount) - Number(inv.paid_amount);
               return (
                 <div key={inv.id} className="rounded-lg border border-surface-200 p-3 dark:border-surface-700">
-                  <div className="flex items-center justify-between mb-2">
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between mb-2">
                     <div className="flex items-center gap-2">
                       <span className="font-mono text-xs font-semibold">{inv.invoice_number}</span>
                       <span className="badge-info text-[10px] capitalize">{inv.invoice_type}</span>
@@ -813,7 +813,7 @@ export default function Projects() {
     const totalHours = entries.reduce((s: number, e: any) => s + Number(e.hours), 0);
     return (
       <div className="space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm font-medium text-surface-900 dark:text-surface-50">Total: {totalHours}h</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -878,8 +878,8 @@ export default function Projects() {
 
       {/* Project Detail Side Panel */}
       {selectedProject && projectDetail && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/30">
-          <div className="h-full w-full max-w-xl overflow-y-auto bg-white shadow-xl dark:bg-surface-800">
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/40">
+          <div className="h-full w-full max-w-full overflow-y-auto bg-white shadow-xl dark:bg-surface-800 sm:max-w-xl">
             <div className="sticky top-0 z-10 flex items-center justify-between border-b border-surface-200 bg-white p-4 dark:border-surface-700 dark:bg-surface-800">
               <div>
                 <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-50">{projectDetail.name}</h2>
@@ -918,9 +918,9 @@ export default function Projects() {
 
       {/* Create/Edit Project Modal */}
       {showProjectModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4">
-          <div className="my-auto w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl dark:bg-surface-800">
-            <div className="flex items-center justify-between mb-6">
+        <div className="modal-overlay">
+          <div className="modal-panel">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6">
               <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-50">{editingProject ? 'Edit Project' : 'New Project'}</h2>
               <button onClick={() => setShowProjectModal(false)} className="icon-btn text-surface-400 hover:bg-surface-100"><X size={20} /></button>
             </div>

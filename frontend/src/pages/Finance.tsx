@@ -449,7 +449,7 @@ export default function Finance() {
       {/* ===== INVOICES TAB ===== */}
       {tab === 'invoices' && (
         <>
-          <div className="mb-4 flex flex-wrap items-center gap-3">
+          <div className="mb-4 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:items-center">
             <div className="relative flex-1 max-w-xs">
               <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-surface-400" />
               <input className="input pl-9" placeholder="Search invoices..." value={invSearch} onChange={e => setInvSearch(e.target.value)} />
@@ -518,13 +518,13 @@ export default function Finance() {
       {/* ===== EXPENSES TAB ===== */}
       {tab === 'expenses' && (
         <>
-          <div className="mb-4 flex flex-wrap items-center gap-3">
-            <select className="input w-auto min-w-[130px]" value={expCatFilter} onChange={e => setExpCatFilter(e.target.value)}>
+          <div className="mb-4 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:items-center">
+            <select className="input w-auto min-w-0 sm:min-w-[130px]" value={expCatFilter} onChange={e => setExpCatFilter(e.target.value)}>
               <option value="">All Categories</option>
               {expenseCategories.map(c => <option key={c} value={c}>{getStatusLabel(c)}</option>)}
             </select>
-            <input type="date" className="input w-auto" value={expFromDate} onChange={e => setExpFromDate(e.target.value)} placeholder="From" />
-            <input type="date" className="input w-auto" value={expToDate} onChange={e => setExpToDate(e.target.value)} placeholder="To" />
+            <input type="date" className="input w-full sm:w-auto" value={expFromDate} onChange={e => setExpFromDate(e.target.value)} placeholder="From" />
+            <input type="date" className="input w-full sm:w-auto" value={expToDate} onChange={e => setExpToDate(e.target.value)} placeholder="To" />
           </div>
 
           <div className="table-container">
@@ -593,8 +593,8 @@ export default function Finance() {
             </div>
           </div>
 
-          <div className="mb-4 flex flex-wrap items-center gap-3">
-            <select className="input w-auto min-w-[130px]" value={cashReqStatusFilter} onChange={e => setCashReqStatusFilter(e.target.value)}>
+          <div className="mb-4 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:items-center">
+            <select className="input w-auto min-w-0 sm:min-w-[130px]" value={cashReqStatusFilter} onChange={e => setCashReqStatusFilter(e.target.value)}>
               <option value="">All Status</option>
               <option value="pending">Pending</option>
               <option value="approved">Approved</option>
@@ -827,8 +827,8 @@ export default function Finance() {
 
       {/* Invoice Side Panel */}
       {selectedInv && invDetail && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/30">
-          <div className="h-full w-full max-w-xl overflow-y-auto bg-white shadow-xl dark:bg-surface-800">
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/40">
+          <div className="h-full w-full max-w-full overflow-y-auto bg-white shadow-xl dark:bg-surface-800 sm:max-w-xl">
             <div className="sticky top-0 z-10 flex items-center justify-between border-b border-surface-200 bg-white p-4 dark:border-surface-700 dark:bg-surface-800">
               <div>
                 <h2 className="text-lg font-semibold">{id.invoice_number}</h2>
@@ -853,9 +853,9 @@ export default function Finance() {
             <div className="p-5">
               {detailTab === 'overview' && (
                 <div className="space-y-5">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <span className={invStatusColors[id.status]}>{getStatusLabel(id.status)}</span>
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                       <button onClick={() => dataService.downloadInvoicePdf(id.id)} className="btn-secondary min-h-11 px-3 text-xs">
                         <Download size={14} className="mr-1" /> PDF
                       </button>
@@ -934,9 +934,9 @@ export default function Finance() {
 
               {detailTab === 'payments' && (
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <p className="text-sm font-medium">Payment History</p>
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                       {id.status === 'paid' && (
                         <button onClick={() => dataService.downloadReceiptPdf(id.id).catch(() => toast.error('Failed to download receipt'))} className="btn-success min-h-11 px-3 text-xs">
                           <Receipt size={14} className="mr-1" /> Receipt
@@ -955,7 +955,7 @@ export default function Finance() {
                     <div className="space-y-2">
                       {payments.map((p: any) => (
                         <div key={p.id} className="rounded-lg border border-surface-200 p-3 dark:border-surface-700">
-                          <div className="flex items-center justify-between">
+                          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                             <div>
                               <div className="flex items-center gap-2">
                                 <span className="text-sm font-medium text-accent-600">{formatCurrency(p.amount)}</span>
@@ -1021,7 +1021,7 @@ export default function Finance() {
 
               {/* Line Items */}
               <div>
-                <div className="flex items-center justify-between mb-2">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between mb-2">
                   <label className="label mb-0">Invoice Items</label>
                   <button type="button" onClick={() => setInvItems([...invItems, { description: '', quantity: 1, unit_price: 0 }])} className="btn-secondary text-xs py-1 px-2">
                     <Plus size={12} className="mr-1" /> Add Item
@@ -1136,7 +1136,7 @@ export default function Finance() {
       {/* Add Expense Modal */}
       {showExpModal && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-black/50 p-4">
-          <div className="my-auto w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl dark:bg-surface-800">
+          <div className="modal-panel">
             <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-lg font-semibold">Add Expense</h2>
               <button onClick={() => setShowExpModal(false)} className="icon-btn text-surface-400 hover:bg-surface-100"><X size={20} /></button>
@@ -1194,8 +1194,8 @@ export default function Finance() {
 
       {/* ===== CASH REQUEST DETAIL SIDE PANEL ===== */}
       {showCashReqDetail && selectedCashReq && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/30">
-          <div className="h-full w-full max-w-lg overflow-y-auto bg-white shadow-xl dark:bg-surface-800">
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/40">
+          <div className="h-full w-full max-w-full overflow-y-auto bg-white shadow-xl dark:bg-surface-800 sm:max-w-lg">
             <div className="sticky top-0 z-10 flex items-center justify-between border-b border-surface-200 bg-white p-4 dark:border-surface-700 dark:bg-surface-800">
               <div>
                 <h2 className="text-lg font-semibold">{selectedCashReq.reference_number}</h2>
@@ -1209,7 +1209,7 @@ export default function Finance() {
               </div>
             </div>
             <div className="p-5 space-y-5">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <span className={cashReqStatusColors[selectedCashReq.status]}>{getStatusLabel(selectedCashReq.status)}</span>
                 <span className="text-2xl font-bold text-primary-600">{formatCurrency(selectedCashReq.amount)}</span>
               </div>

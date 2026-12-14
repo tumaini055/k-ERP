@@ -345,7 +345,7 @@ export default function DeliveryNotes() {
 
       {/* Filters */}
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="relative flex-1">
+        <div className="relative w-full sm:flex-1">
           <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-surface-400" />
           <input
             className="input pl-10" placeholder="Search delivery note number, contact name..."
@@ -429,7 +429,7 @@ export default function DeliveryNotes() {
       {/* Create/Edit Modal */}
       {showModal && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl dark:bg-surface-800">
+          <div className="my-auto w-full max-w-3xl max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-2xl bg-white p-4 shadow-xl dark:bg-surface-800 sm:p-6">
             <div className="mb-6 flex items-center justify-between">
               <h2 className="text-lg font-semibold">{editing ? `Edit ${editing.delivery_number}` : 'New Delivery Note'}</h2>
               <button onClick={() => setShowModal(false)} className="rounded-lg p-2 text-surface-400 hover:bg-surface-100"><X size={20} /></button>
@@ -588,8 +588,8 @@ export default function DeliveryNotes() {
       {/* Detail Modal */}
       {selected && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50" onClick={() => setSelected(null)}>
-          <div className="my-auto w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl dark:bg-surface-800" onClick={e => e.stopPropagation()}>
-            <div className="mb-4 flex items-center justify-between">
+          <div className="modal-panel" onClick={e => e.stopPropagation()}>
+            <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h2 className="text-lg font-semibold text-primary-600">{selected.delivery_number}</h2>
                 <p className="text-sm text-surface-400">Created {formatDateTime(selected.created_at)}</p>

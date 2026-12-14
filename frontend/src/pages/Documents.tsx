@@ -160,7 +160,7 @@ export default function Documents() {
       </div>
 
       {/* Filters */}
-      <div className="mb-4 flex flex-wrap items-center gap-3">
+      <div className="mb-4 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:items-center">
         <div className="relative flex-1 max-w-xs">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-surface-400" />
           <input className="input pl-9" placeholder="Search documents..." value={search} onChange={e => setSearch(e.target.value)} />
@@ -284,7 +284,7 @@ export default function Documents() {
 
       {/* Side Panel */}
       {selected && detail && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/30">
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/40">
           <div className="w-full max-w-xl bg-white shadow-xl overflow-y-auto dark:bg-surface-800">
             <div className="sticky top-0 z-10 flex items-center justify-between border-b border-surface-200 bg-white p-4 dark:border-surface-700 dark:bg-surface-800">
               <div className="flex items-center gap-3">
@@ -370,9 +370,9 @@ export default function Documents() {
 
       {/* Upload Modal */}
       {showUpload && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30" onClick={() => setShowUpload(false)}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-3 sm:p-4" onClick={() => setShowUpload(false)}>
           <div className="w-full max-w-lg bg-white rounded-xl shadow-xl p-6 dark:bg-surface-800" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between mb-5">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between mb-5">
               <h2 className="text-lg font-semibold">Upload Document</h2>
               <button onClick={() => setShowUpload(false)} className="rounded-lg p-2 text-surface-400 hover:bg-surface-100"><X size={20} /></button>
             </div>
@@ -424,9 +424,9 @@ export default function Documents() {
 
       {/* New Folder Modal */}
       {showFolder && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30" onClick={() => setShowFolder(false)}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-3 sm:p-4" onClick={() => setShowFolder(false)}>
           <div className="w-full max-w-sm bg-white rounded-xl shadow-xl p-6 dark:bg-surface-800" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between mb-5">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between mb-5">
               <h2 className="text-lg font-semibold">New Folder</h2>
               <button onClick={() => setShowFolder(false)} className="rounded-lg p-2 text-surface-400 hover:bg-surface-100"><X size={20} /></button>
             </div>
@@ -452,9 +452,9 @@ export default function Documents() {
 
       {/* Edit Document Modal */}
       {editDoc && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30" onClick={() => setEditDoc(null)}>
-          <div className="w-full max-w-md bg-white rounded-xl shadow-xl p-6 dark:bg-surface-800" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between mb-5">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-3 sm:p-4" onClick={() => setEditDoc(null)}>
+          <div className="modal-panel-sm" onClick={e => e.stopPropagation()}>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between mb-5">
               <h2 className="text-lg font-semibold">Edit Document</h2>
               <button onClick={() => setEditDoc(null)} className="rounded-lg p-2 text-surface-400 hover:bg-surface-100"><X size={20} /></button>
             </div>
@@ -498,9 +498,9 @@ export default function Documents() {
 
       {/* Upload Version Modal */}
       {showVersionUpload && detail && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30" onClick={() => setShowVersionUpload(false)}>
-          <div className="w-full max-w-md bg-white rounded-xl shadow-xl p-6 dark:bg-surface-800" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between mb-5">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-3 sm:p-4" onClick={() => setShowVersionUpload(false)}>
+          <div className="modal-panel-sm" onClick={e => e.stopPropagation()}>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between mb-5">
               <h2 className="text-lg font-semibold">Upload New Version</h2>
               <button onClick={() => setShowVersionUpload(false)} className="rounded-lg p-2 text-surface-400 hover:bg-surface-100"><X size={20} /></button>
             </div>

@@ -363,6 +363,14 @@ export const dataService = {
     const { data } = await api.get('/payroll/summary', { params });
     return data;
   },
+  async getPayrollEmployees(params?: any) {
+    const { data } = await api.get('/payroll/employees', { params });
+    return data;
+  },
+  async savePayrollSalaries(body: any) {
+    const { data } = await api.post('/payroll/salaries', body);
+    return data;
+  },
   async generatePayroll(body: any) {
     const { data } = await api.post('/payroll/generate', body);
     return data;

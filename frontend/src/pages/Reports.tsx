@@ -1164,7 +1164,7 @@ function FinancialReportView({ year }: { year: number }) {
 
   return (
     <div id="financial-content">
-      <div className="mb-4 flex flex-wrap items-center gap-3">
+      <div className="mb-4 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:items-center">
         <div className="flex w-full gap-1 overflow-x-auto whitespace-nowrap rounded-lg bg-surface-100 p-1 dark:bg-surface-800">
           {(['daily', 'weekly', 'monthly', 'yearly'] as const).map(p => (
             <button key={p} onClick={() => setQuickRange(p)} className={`min-h-11 shrink-0 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${period === p ? 'bg-white text-primary-600 shadow-sm dark:bg-surface-700 dark:text-primary-400' : 'text-surface-500 hover:text-surface-700 dark:text-surface-400'}`}>
@@ -1174,9 +1174,9 @@ function FinancialReportView({ year }: { year: number }) {
         </div>
         {(period === 'daily' || period === 'weekly') && (
           <div className="flex w-full flex-wrap items-center gap-2">
-            <input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} className="input min-h-11 min-w-[140px] flex-1 py-1 text-xs" />
+            <input type="date" value={startDate} onChange={e => setStartDate(e.target.value)} className="input min-h-11 min-w-0 sm:min-w-[140px] flex-1 py-1 text-xs" />
             <span className="text-xs text-surface-400">to</span>
-            <input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} className="input min-h-11 min-w-[140px] flex-1 py-1 text-xs" />
+            <input type="date" value={endDate} onChange={e => setEndDate(e.target.value)} className="input min-h-11 min-w-0 sm:min-w-[140px] flex-1 py-1 text-xs" />
           </div>
         )}
         {period === 'monthly' && (
@@ -1334,7 +1334,7 @@ export default function Reports() {
                     <p className="text-sm font-medium text-surface-900 dark:text-surface-50">{report.name}</p>
                     <p className="text-xs text-surface-500">{report.description}</p>
                   </div>
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     <span className="rounded-lg p-2 text-surface-400 hover:bg-surface-100 hover:text-primary-600 dark:hover:bg-surface-700" title="View Report">
                       <BarChart3 size={16} />
                     </span>

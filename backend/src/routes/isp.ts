@@ -562,6 +562,152 @@ router.get('/stats', checkPermission('isp', 'canView'), async (req: AuthRequest,
   }
 });
 
+const parseDateOnly = (value?: string | null) => {
+  if (!value) return null;
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return null;
+  d.setHours(0, 0, 0, 0);
+  return d;
+};
+
+const daysUntilDate = (value?: string | null) => {
+  const d = parseDateOnly(value);
+  if (!d) return null;
+  const now = new Date();
+  now.setHours(0, 0, 0, 0);
+  return Math.ceil((d.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+};
+
+const normalizePhone = (phone?: string | null) => {
+  let p = String(phone || '').replace(/[^0-9]/g, '');
+  if (!p) return '';
+  if (p.startsWith('0')) p = '255' + p.slice(1);
+  if (!p.startsWith('255')) p = '255' + p;
+  return p.length >= 10 && p.length <= 15 ? p : '';
+};
+
+export async function getIspExpirySummary(companyId: string, withinDays = 7) {
+  const { data: subscribers, error } = await supabase
+    .from('isp_subscribers')
+    .select('id, subscriber_code, service_status, paid_through_date, installation_date, created_at, customer:customers!isp_subscribers_customer_id_fkey(company_name, contact_person, phone), package:isp_packages!isp_subscribers_package_id_fkey(name, billing_cycle)')
+    .eq('company_id', companyId)
+    .not('service_status', 'eq', 'disconnected');
+  if (error) throw error;
+
+  const items: any[] = [];
+  for (const sub of subscribers || []) {
+    const endDate = sub.paid_through_date
+      ? parseDateOnly(sub.paid_through_date)
+      : (parseDateOnly(sub.installation_date) || parseDateOnly(sub.created_at));
+    if (!endDate) continue;
+    if (!sub.paid_through_date) {
+      const monthsMap: Record<string, number> = { monthly: 1, quarterly: 3, semi_annual: 6, annual: 12 };
+      const months = monthsMap[(sub.package as any)?.billing_cycle] || 1;
+      endDate.setMonth(endDate.getMonth() + months);
+    }
+    const days = daysUntilDate(endDate.toISOString().split('T')[0]);
+    if (days === null) continue;
+    if (days < 0 || days <= withinDays) {
+      const customer = Array.isArray(sub.customer) ? sub.customer[0] : sub.customer;
+      items.push({
+        subscriber_code: sub.subscriber_code,
+        customer_name: customer?.company_name || customer?.contact_person || 'Unknown',
+        end_date: endDate.toISOString().split('T')[0],
+        days_remaining: days,
+        status: days < 0 ? 'expired' : 'expiring',
+      });
+    }
+  }
+  items.sort((a, b) => a.days_remaining - b.days_remaining);
+  return items;
+}
+
+export async function sendIspExpirySmsNotifications(opts?: { force?: boolean; withinDays?: number; companyId?: string }) {
+  const withinDays = Number.isFinite(opts?.withinDays) ? Number(opts?.withinDays) : 7;
+  const today = new Date().toISOString().split('T')[0];
+
+  let companyQuery = supabase.from('company_settings').select('company_id, settings');
+  if (opts?.companyId) companyQuery = companyQuery.eq('company_id', opts.companyId);
+  const { data: companyRows, error: csError } = await companyQuery;
+  if (csError) throw csError;
+
+  const results: any[] = [];
+  for (const row of companyRows || []) {
+    const settings = row.settings || {};
+    const apiKey = settings.beam_africa_api_key;
+    const secretKey = settings.beam_africa_secret_key || '';
+    const senderName = settings.beam_africa_sender_name || 'K-connect';
+    const lastSent = settings.isp_expiry_sms_last_sent;
+    if (!apiKey) { results.push({ company_id: row.company_id, skipped: 'sms_not_configured' }); continue; }
+    if (!opts?.force && lastSent === today) { results.push({ company_id: row.company_id, skipped: 'already_sent_today' }); continue; }
+
+    const summary = await getIspExpirySummary(row.company_id, withinDays);
+    if (summary.length === 0) { results.push({ company_id: row.company_id, skipped: 'no_expiring_or_expired' }); continue; }
+
+    const { data: admins, error: adminError } = await supabase
+      .from('users')
+      .select('id, first_name, last_name, phone, role')
+      .eq('company_id', row.company_id)
+      .eq('is_active', true)
+      .in('role', ['ceo', 'managing_director']);
+    if (adminError) throw adminError;
+
+    const recipients = Array.from(new Set((admins || []).map((u: any) => normalizePhone(u.phone)).filter(Boolean)));
+    if (recipients.length === 0) { results.push({ company_id: row.company_id, skipped: 'no_admin_phone_numbers', summary_count: summary.length }); continue; }
+
+    const expired = summary.filter((s: any) => s.status === 'expired');
+    const expiring = summary.filter((s: any) => s.status === 'expiring');
+    const lines: string[] = [];
+    lines.push(`K-CONNECT ISP ALERT ${today}`);
+    if (expired.length) lines.push(`Expired(${expired.length}):`);
+    for (const s of expired.slice(0, 8)) lines.push(`- ${s.customer_name} (${s.subscriber_code}) ${s.end_date}`);
+    if (expired.length > 8) lines.push(`- +${expired.length - 8} more expired`);
+    if (expiring.length) lines.push(`Expiring(${expiring.length}):`);
+    for (const s of expiring.slice(0, 8)) lines.push(`- ${s.customer_name} (${s.subscriber_code}) ${s.end_date}`);
+    if (expiring.length > 8) lines.push(`- +${expiring.length - 8} more expiring`);
+    let message = lines.join('\n');
+    if (message.length > 480) message = message.slice(0, 477) + '...';
+
+    const { sendBulkSms } = require('../utils/sms');
+    const smsResult = await sendBulkSms(apiKey, secretKey, senderName, recipients, message);
+
+    if (smsResult.success || smsResult.sent > 0) {
+      await supabase
+        .from('company_settings')
+        .update({ settings: { ...settings, isp_expiry_sms_last_sent: today, isp_expiry_sms_last_result: { date: today, sent: smsResult.sent, failed: smsResult.failed, summary_count: summary.length } } })
+        .eq('company_id', row.company_id);
+    }
+
+    results.push({ company_id: row.company_id, sent: smsResult.sent, failed: smsResult.failed, recipients: recipients.length, summary_count: summary.length, expired: expired.length, expiring: expiring.length });
+  }
+
+  return { date: today, within_days: withinDays, results };
+}
+
+// ============================================
+// ISP EXPIRY SMS NOTIFICATIONS (CEO + MANAGING DIRECTOR)
+// ============================================
+router.get('/expiry-alert-summary', checkPermission('isp', 'canView'), async (req: AuthRequest, res: Response) => {
+  try {
+    const withinDays = Math.max(0, Number(req.query.within_days ?? 7));
+    const summary = await getIspExpirySummary(req.user!.company_id, withinDays);
+    res.json({ data: { within_days: withinDays, total: summary.length, expired: summary.filter((s: any) => s.status === 'expired').length, expiring: summary.filter((s: any) => s.status === 'expiring').length, items: summary } });
+  } catch (error: any) {
+    res.status(500).json({ error: error?.message || 'Failed to fetch expiry summary' });
+  }
+});
+
+router.post('/send-expiry-sms', checkPermission('isp', 'canEdit'), async (req: AuthRequest, res: Response) => {
+  try {
+    const withinDays = Math.max(0, Number(req.body?.within_days ?? 7));
+    const force = req.body?.force !== false;
+    const result = await sendIspExpirySmsNotifications({ force, withinDays, companyId: req.user!.company_id });
+    res.json({ data: result });
+  } catch (error: any) {
+    res.status(500).json({ error: error?.message || 'Failed to send expiry SMS' });
+  }
+});
+
 // ============================================
 // ISP BULK SMS
 // ============================================

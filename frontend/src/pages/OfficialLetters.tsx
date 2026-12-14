@@ -307,7 +307,7 @@ export default function OfficialLetters() {
           {/* Right - Letter Content */}
           <div className="lg:col-span-2">
             <div className="card p-5">
-              <div className="mb-4 flex items-center justify-between">
+              <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <h2 className="text-sm font-semibold text-surface-800 dark:text-surface-200">Letter Content *</h2>
                 <div className="text-xs text-surface-400">{content.length} characters</div>
               </div>
@@ -421,7 +421,7 @@ The letter will be formatted with:
             </div>
 
             <div className="mt-4 card p-5">
-              <div className="mb-4 flex items-center justify-between">
+              <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <h2 className="text-sm font-semibold text-surface-800 dark:text-surface-200">
                   Slide Content {slides.length > 0 && <span className="ml-1 text-xs font-normal text-surface-400">({slides.length} slide{slides.length === 1 ? '' : 's'})</span>}
                 </h2>

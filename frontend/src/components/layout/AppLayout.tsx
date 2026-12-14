@@ -42,9 +42,9 @@ export default function AppLayout() {
         collapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed((value) => !value)}
       />
-      <div className={cn('flex flex-1 flex-col overflow-hidden', sidebarCollapsed ? 'lg:pl-16' : 'lg:pl-64')}>
+      <div className={cn('flex min-w-0 flex-1 flex-col overflow-hidden', sidebarCollapsed ? 'lg:pl-16' : 'lg:pl-64')}>
         <Header onToggleSidebar={() => setMobileSidebarOpen((value) => !value)} />
-        <main className="flex-1 overflow-y-auto overscroll-contain">
+        <main className="min-w-0 flex-1 overflow-y-auto overscroll-contain">
           <Outlet />
         </main>
       </div>

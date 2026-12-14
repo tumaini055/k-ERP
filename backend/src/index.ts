@@ -32,6 +32,7 @@ import deliveryRoutes from './routes/delivery';
 import mailRoutes from './routes/mail';
 import payrollRoutes from './routes/payroll';
 import supabase from './config/supabase';
+import { sendIspExpirySmsNotifications } from './routes/isp';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -110,10 +111,24 @@ app.use((err: any, _req: express.Request, res: express.Response, _next: express.
   });
 });
 
+const startIspExpiryNotifier = () => {
+  const run = async () => {
+    try {
+      const result = await sendIspExpirySmsNotifications({ withinDays: 7, force: false });
+      console.log('[ISP expiry SMS]', JSON.stringify(result));
+    } catch (e: any) {
+      console.error('[ISP expiry SMS] failed:', e?.message || e);
+    }
+  };
+  setTimeout(run, 30_000);
+  setInterval(run, 24 * 60 * 60 * 1000);
+};
+
 if (!process.env.VERCEL) {
   app.listen(PORT, () => {
     console.log(`K-CONNECT API Server running on port ${PORT}`);
     console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
+    startIspExpiryNotifier();
   });
 }
 

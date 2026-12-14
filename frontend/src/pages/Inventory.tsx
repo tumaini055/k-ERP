@@ -193,12 +193,12 @@ export default function Inventory() {
         </div>
       </div>
 
-      <div className="mb-4 flex flex-wrap items-center gap-3">
+      <div className="mb-4 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:items-center">
         <div className="relative flex-1 max-w-xs">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-surface-400" />
           <input className="input pl-9" placeholder="Search by name or SKU..." value={search} onChange={e => setSearch(e.target.value)} />
         </div>
-        <select className="input w-auto min-w-[140px]" value={categoryFilter} onChange={e => setCategoryFilter(e.target.value)}>
+        <select className="input w-auto min-w-0 sm:min-w-[140px]" value={categoryFilter} onChange={e => setCategoryFilter(e.target.value)}>
           <option value="">All Categories</option>
           {categories.map((c: any) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
@@ -245,7 +245,7 @@ export default function Inventory() {
 
       {/* Side Panel */}
       {selectedProduct && productDetail && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/30">
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/40">
           <div className="w-full max-w-xl bg-white shadow-xl overflow-y-auto dark:bg-surface-800">
             <div className="sticky top-0 z-10 flex items-center justify-between border-b border-surface-200 bg-white p-4 dark:border-surface-700 dark:bg-surface-800">
               <div>
@@ -398,7 +398,7 @@ export default function Inventory() {
       {showProductModal && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50">
           <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl dark:bg-surface-800 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6">
               <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-50">{editingProduct ? 'Edit Product' : 'Add Product'}</h2>
               <button onClick={() => setShowProductModal(false)} className="rounded-lg p-2 text-surface-400 hover:bg-surface-100"><X size={20} /></button>
             </div>
@@ -464,7 +464,7 @@ export default function Inventory() {
       {showStockInModal && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50">
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl dark:bg-surface-800">
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4">
               <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-50">
                 Stock In: {selectedProduct?.name}
               </h2>
@@ -494,7 +494,7 @@ export default function Inventory() {
       {showStockOutModal && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50">
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl dark:bg-surface-800">
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4">
               <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-50">
                 Stock Out: {selectedProduct?.name}
               </h2>

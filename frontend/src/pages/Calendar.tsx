@@ -229,7 +229,7 @@ export default function Calendar() {
           {/* Selected Day */}
           {selectedDay && (
             <div className="rounded-xl border border-surface-200 bg-white p-4 dark:border-surface-700 dark:bg-surface-800">
-              <div className="flex items-center justify-between mb-3">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-3">
                 <h3 className="font-semibold text-sm">{formatDate(selectedDay.toISOString())}</h3>
                 <button onClick={() => openCreate(selectedDay)} className="btn-secondary text-xs py-1 px-2"><Plus size={12} className="mr-1" /> Add</button>
               </div>
@@ -289,9 +289,9 @@ export default function Calendar() {
 
       {/* Event Detail / Side Panel Modal */}
       {selectedEvent && selectedEvent.source !== 'event' && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30" onClick={() => setSelectedEvent(null)}>
-          <div className="w-full max-w-sm bg-white rounded-xl shadow-xl p-5 dark:bg-surface-800" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between mb-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-3 sm:p-4" onClick={() => setSelectedEvent(null)}>
+          <div className="my-auto w-full max-w-sm rounded-2xl bg-white p-4 shadow-xl dark:bg-surface-800 sm:p-6" onClick={e => e.stopPropagation()}>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4">
               <div className="flex items-center gap-2">
                 <div className="rounded-full p-1.5" style={{ backgroundColor: (selectedEvent.color || SOURCE_COLORS[selectedEvent.source]) + '20' }}>
                   {React.createElement(SOURCE_ICONS[selectedEvent.source] || CalIcon, { size: 16, style: { color: selectedEvent.color || SOURCE_COLORS[selectedEvent.source] } })}
@@ -314,9 +314,9 @@ export default function Calendar() {
       )}
 
       {selectedEvent && selectedEvent.source === 'event' && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30" onClick={() => setSelectedEvent(null)}>
-          <div className="w-full max-w-md bg-white rounded-xl shadow-xl p-5 dark:bg-surface-800" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between mb-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-3 sm:p-4" onClick={() => setSelectedEvent(null)}>
+          <div className="modal-panel-sm" onClick={e => e.stopPropagation()}>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4">
               <h2 className="text-lg font-semibold">Event Details</h2>
               <button onClick={() => setSelectedEvent(null)} className="rounded-lg p-2 text-surface-400 hover:bg-surface-100"><X size={20} /></button>
             </div>
@@ -354,7 +354,7 @@ export default function Calendar() {
               )}
             </div>
 
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <button onClick={() => openEdit(selectedEvent as CalendarEvent)} className="btn-secondary flex-1 py-2"><EditIcon size={14} className="mr-1" /> Edit</button>
               <button onClick={() => handleDelete(selectedEvent.id)} className="btn-secondary flex-1 py-2 text-red-600 border-red-200 hover:bg-red-50">
                 <TrashIcon size={14} className="mr-1" /> Delete
@@ -366,9 +366,9 @@ export default function Calendar() {
 
       {/* Create/Edit Event Modal */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30" onClick={() => setShowModal(false)}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-3 sm:p-4" onClick={() => setShowModal(false)}>
           <div className="w-full max-w-lg bg-white rounded-xl shadow-xl p-6 dark:bg-surface-800" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between mb-5">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between mb-5">
               <h2 className="text-lg font-semibold">{selectedEvent?.source === 'event' ? 'Edit Event' : 'New Event'}</h2>
               <button onClick={() => setShowModal(false)} className="rounded-lg p-2 text-surface-400 hover:bg-surface-100"><X size={20} /></button>
             </div>

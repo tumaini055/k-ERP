@@ -440,7 +440,7 @@ export default function Settings() {
       {tab === 'departments' && (
         <div className="max-w-2xl space-y-4">
           <div className="card">
-            <div className="mb-4 flex items-center justify-between">
+            <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <h2 className="text-base font-semibold text-surface-900 dark:text-surface-50">Departments</h2>
             </div>
 
@@ -486,7 +486,7 @@ export default function Settings() {
       {tab === 'positions' && (
         <div className="max-w-2xl space-y-4">
           <div className="card">
-            <div className="mb-4 flex items-center justify-between">
+            <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <h2 className="text-base font-semibold text-surface-900 dark:text-surface-50">Positions</h2>
             </div>
 

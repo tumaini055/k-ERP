@@ -424,16 +424,16 @@ export default function Employees() {
         </div>
       </div>
 
-      <div className="mb-4 flex flex-wrap items-center gap-3">
+      <div className="mb-4 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:items-center">
         <div className="relative flex-1 max-w-xs">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-surface-400" />
           <input className="input pl-9" placeholder="Search employees..." value={search} onChange={e => setSearch(e.target.value)} />
         </div>
-        <select className="input w-auto min-w-[160px]" value={departmentFilter} onChange={e => setDepartmentFilter(e.target.value)}>
+        <select className="input w-auto min-w-0 sm:min-w-[160px]" value={departmentFilter} onChange={e => setDepartmentFilter(e.target.value)}>
           <option value="">All Departments</option>
           {departmentsList.map((d: any) => <option key={d.id} value={d.name}>{d.name}</option>)}
         </select>
-        <select className="input w-auto min-w-[140px]" value={roleFilter} onChange={e => setRoleFilter(e.target.value)}>
+        <select className="input w-auto min-w-0 sm:min-w-[140px]" value={roleFilter} onChange={e => setRoleFilter(e.target.value)}>
           <option value="">All Roles</option>
           {roles.map(r => <option key={r} value={r}>{roleLabels[r] || r}</option>)}
         </select>
@@ -474,7 +474,7 @@ export default function Employees() {
 
       {/* Side Panel */}
       {selectedEmployee && employeeDetail && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/30">
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/40">
           <div className="w-full max-w-xl bg-white shadow-xl overflow-y-auto dark:bg-surface-800">
             <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 border-b border-surface-200 bg-white p-4 dark:border-surface-700 dark:bg-surface-800">
               <div className="flex items-center gap-3">
@@ -510,7 +510,7 @@ export default function Employees() {
               {/* Overview Tab */}
               {detailTab === 'overview' && (
                 <div className="space-y-5">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <span className={ed.is_active ? 'badge-success' : 'badge-danger'}>
                       {ed.is_active ? 'Active' : 'Inactive'}
                     </span>
@@ -586,7 +586,7 @@ export default function Employees() {
                       <div className="space-y-2">
                         {evaluations.map((ev: any) => (
                           <div key={ev.id} className="rounded-lg border border-surface-200 p-3 dark:border-surface-700">
-                            <div className="flex items-center justify-between">
+                            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                               <span className="text-sm font-medium">{ev.review_period || 'Review'}</span>
                               <span className="text-sm font-bold text-primary-600">{ev.rating}/5</span>
                             </div>
@@ -602,11 +602,11 @@ export default function Employees() {
               {/* Contract Tab */}
               {detailTab === 'contract' && (
                 <div className="space-y-5">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <p className="text-sm font-medium text-surface-700 dark:text-surface-300">
                       {contract ? 'Employment Contract' : 'No Contract Yet'}
                     </p>
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                       {contract && (
                         <button onClick={() => dataService.downloadEmployeeContractPdf(ed.id).catch(() => toast.error('Failed to download contract'))} className="btn-secondary text-xs py-1.5 px-3">
                           <Download size={14} className="mr-1" /> PDF
@@ -726,7 +726,7 @@ export default function Employees() {
               {detailTab === 'attendance' && (
                 <div className="space-y-4">
                   <div className="flex items-center gap-3">
-                    <input type="month" className="input w-auto" value={attendanceMonth} onChange={e => setAttendanceMonth(e.target.value)} />
+                    <input type="month" className="input w-full sm:w-auto" value={attendanceMonth} onChange={e => setAttendanceMonth(e.target.value)} />
                     <span className="text-xs text-surface-500">{attendanceRecords.length} records</span>
                   </div>
                   {attendanceLoading ? (
@@ -765,7 +765,7 @@ export default function Employees() {
               {/* Leave Tab */}
               {detailTab === 'leave' && (
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <p className="text-sm font-medium text-surface-700 dark:text-surface-300">Leave Requests</p>
                     <button onClick={() => setShowLeaveForm(!showLeaveForm)} className="btn-primary text-xs py-1.5 px-3">
                       <Plus size={14} className="mr-1" /> {showLeaveForm ? 'Cancel' : 'New Leave'}
@@ -846,7 +846,7 @@ export default function Employees() {
       {showAddModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
           <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl dark:bg-surface-800 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6">
               <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-50">Add Employee</h2>
               <button onClick={() => setShowAddModal(false)} className="rounded-lg p-2 text-surface-400 hover:bg-surface-100"><X size={20} /></button>
             </div>
@@ -878,7 +878,7 @@ export default function Employees() {
                 </div>
                 <div>
                   <label className="label">Password *</label>
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     <input type="text" className="input flex-1 font-mono text-xs" value={addForm.password} onChange={e => setAddForm({...addForm, password: e.target.value})} required />
                     <button type="button" onClick={() => setAddForm({...addForm, password: generatePassword()})} className="btn-secondary text-xs shrink-0 px-2" title="Generate new password">
                       <RefreshCw size={14} />
@@ -923,7 +923,7 @@ export default function Employees() {
       {showResetModal && resetTarget && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50">
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl dark:bg-surface-800">
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4">
               <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-50">Reset Password</h2>
               <button onClick={() => setShowResetModal(false)} className="rounded-lg p-2 text-surface-400 hover:bg-surface-100"><X size={20} /></button>
             </div>

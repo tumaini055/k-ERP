@@ -238,8 +238,8 @@ export default function CRM() {
 
   const renderCustomers = () => (
     <div>
-      <div className="mb-4 flex items-center justify-between">
-        <div className="relative flex-1 max-w-md">
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative w-full sm:max-w-md sm:flex-1">
           <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-surface-400" />
           <input
             type="text"
@@ -249,7 +249,7 @@ export default function CRM() {
             className="input pl-10"
           />
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button className="btn-secondary"><Filter size={16} /></button>
           <button onClick={() => { setEditingCustomer(null); setCustomerForm({ company_name: '', contact_person: '', email: '', phone: '', alternative_phone: '', website: '', address: '', city: '', region: '', category: '', source: '', notes: '' }); setShowCustomerModal(true); }} className="btn-primary">
             <Plus size={18} className="mr-1" /> Add Customer
@@ -314,7 +314,7 @@ export default function CRM() {
 
   const renderLeads = () => (
     <div>
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap gap-2">
           {['all', 'new', 'contacted', 'qualified', 'proposal', 'negotiation', 'won', 'lost'].map((s) => (
             <button key={s} className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
@@ -402,8 +402,8 @@ export default function CRM() {
 
       {/* Customer Detail Side Panel */}
       {selectedCustomer && customerDetail && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/30">
-          <div className="h-full w-full max-w-lg overflow-y-auto bg-white shadow-xl dark:bg-surface-800">
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/40">
+          <div className="h-full w-full max-w-full overflow-y-auto bg-white shadow-xl dark:bg-surface-800 sm:max-w-lg">
             <div className="sticky top-0 z-10 flex items-center justify-between border-b border-surface-200 bg-white p-4 dark:border-surface-700 dark:bg-surface-800">
               <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-50">{customerDetail.company_name || 'Customer Detail'}</h2>
               <button onClick={() => { setSelectedCustomer(null); setCustomerDetail(null); }} className="icon-btn text-surface-400 hover:bg-surface-100"><X size={20} /></button>
@@ -473,9 +473,9 @@ export default function CRM() {
 
       {/* Customer Add/Edit Modal */}
       {showCustomerModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4">
-          <div className="my-auto w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl dark:bg-surface-800">
-            <div className="flex items-center justify-between mb-6">
+        <div className="modal-overlay">
+          <div className="modal-panel">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6">
               <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-50">
                 {editingCustomer ? 'Edit Customer' : 'Add New Customer'}
               </h2>
@@ -566,9 +566,9 @@ export default function CRM() {
 
       {/* Lead Add Modal */}
       {showLeadModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4">
+        <div className="modal-overlay">
           <div className="my-auto w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl dark:bg-surface-800">
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6">
               <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-50">Add New Lead</h2>
               <button onClick={() => setShowLeadModal(false)} className="icon-btn text-surface-400 hover:bg-surface-100"><X size={20} /></button>
             </div>

@@ -341,41 +341,41 @@ export default function VFD() {
             <div className="card">
               <h3 className="mb-4 text-sm font-semibold text-surface-700 dark:text-surface-200">VFD Connection</h3>
               <div className="space-y-3 text-sm">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <span className="text-surface-500">Provider</span>
                   <span className={`badge ${isDirm ? 'badge-warning' : 'badge-info'}`}>
                     {isDirm ? 'DIRM VFD' : 'DIRECT TRA'}
                   </span>
                 </div>
                 {!isDirm && (
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <span className="text-surface-500">Environment</span>
                     <span className={`badge ${status?.environment === 'production' ? 'badge-danger' : 'badge-info'}`}>
                       {status?.environment === 'production' ? 'PRODUCTION' : 'TEST'}
                     </span>
                   </div>
                 )}
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <span className="text-surface-500">API Token</span>
                   <span className={`badge ${status?.token_valid ? 'badge-success' : 'badge-danger'}`}>
                     {status?.token_valid ? 'Valid' : 'Expired / Missing'}
                   </span>
                 </div>
                 {status?.token_expires_at && (
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <span className="text-surface-500">Token Expires</span>
                     <span className="text-xs">{formatDateTime(status.token_expires_at)}</span>
                   </div>
                 )}
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <span className="text-surface-500">Global Counter (GC)</span>
                   <span className="font-mono text-sm font-semibold">{status?.gc ?? 0}</span>
                 </div>
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <span className="text-surface-500">Daily Counter (DC)</span>
                   <span className="font-mono text-sm font-semibold">{status?.dc ?? 0}</span>
                 </div>
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <span className="text-surface-500">Next Receipt #</span>
                   <span className="font-mono text-sm font-semibold">{status?.next_receipt_number ?? 1}</span>
                 </div>
@@ -681,12 +681,12 @@ export default function VFD() {
       {/* ===== RECEIPTS ===== */}
       {tab === 'receipts' && (
         <>
-          <div className="mb-4 flex flex-wrap items-center gap-3">
+          <div className="mb-4 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:items-center">
             <div className="relative max-w-xs flex-1">
               <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-surface-400" />
               <input className="input pl-9" placeholder="Search receipts..." value={receiptSearch} onChange={(e) => setReceiptSearch(e.target.value)} />
             </div>
-            <select className="input w-auto min-w-[130px]" value={receiptStatusFilter} onChange={(e) => setReceiptStatusFilter(e.target.value)}>
+            <select className="input w-auto min-w-0 sm:min-w-[130px]" value={receiptStatusFilter} onChange={(e) => setReceiptStatusFilter(e.target.value)}>
               <option value="">All Status</option>
               {Object.keys(statusColors).map((s) => <option key={s} value={s}>{getStatusLabel(s)}</option>)}
             </select>
@@ -751,8 +751,8 @@ export default function VFD() {
       {/* ===== LOGS ===== */}
       {tab === 'logs' && (
         <>
-          <div className="mb-4 flex flex-wrap items-center gap-3">
-            <select className="input w-auto min-w-[140px]" value={logAction} onChange={(e) => setLogAction(e.target.value)}>
+          <div className="mb-4 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:items-center">
+            <select className="input w-auto min-w-0 sm:min-w-[140px]" value={logAction} onChange={(e) => setLogAction(e.target.value)}>
               <option value="">All Actions</option>
               {['register', 'token', 'receipt', 'zreport', 'test'].map((a) => <option key={a} value={a}>{getStatusLabel(a)}</option>)}
             </select>
@@ -792,7 +792,7 @@ export default function VFD() {
 
       {/* ===== RECEIPT DETAIL SIDE PANEL ===== */}
       {selectedReceipt && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/30" onClick={() => setSelectedReceipt(null)}>
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/40" onClick={() => setSelectedReceipt(null)}>
           <div className="h-full w-full max-w-lg overflow-y-auto bg-white p-6 shadow-xl dark:bg-surface-800" onClick={(e) => e.stopPropagation()}>
             <div className="mb-5 flex items-center justify-between">
               <div>
@@ -805,17 +805,17 @@ export default function VFD() {
             </div>
 
             <div className="space-y-3 text-sm">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <span className="text-surface-500">Status</span>
                 <span className={statusColors[selectedReceipt.status] || 'badge-info'}>{getStatusLabel(selectedReceipt.status)}</span>
               </div>
               {selectedReceipt.ack_message && (
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <span className="text-surface-500">TRA ACK</span>
                   <span className="text-xs">{selectedReceipt.ack_code} - {selectedReceipt.ack_message}</span>
                 </div>
               )}
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <span className="text-surface-500">Verification Code (RCTVNUM)</span>
                 <span className="font-mono text-xs">{selectedReceipt.rctvnum || '-'}</span>
               </div>
@@ -825,31 +825,31 @@ export default function VFD() {
                   <span className="flex items-center gap-1 text-xs"><ExternalLink size={13} /> Open</span>
                 </a>
               )}
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <span className="text-surface-500">Date / Time</span>
                 <span className="text-xs">{selectedReceipt.receipt_date} {selectedReceipt.receipt_time}</span>
               </div>
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <span className="text-surface-500">Customer</span>
                 <span className="text-xs">{selectedReceipt.customer_name || '-'}</span>
               </div>
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <span className="text-surface-500">Customer TIN</span>
                 <span className="font-mono text-xs">{selectedReceipt.customer_tin || '-'}</span>
               </div>
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <span className="text-surface-500">TIN / VRN</span>
                 <span className="font-mono text-xs">{selectedReceipt.tin} / {selectedReceipt.vrn}</span>
               </div>
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <span className="text-surface-500">EFD Serial</span>
                 <span className="font-mono text-xs">{selectedReceipt.efd_serial || '-'}</span>
               </div>
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <span className="text-surface-500">REGID / UIN</span>
                 <span className="max-w-[200px] truncate font-mono text-xs">{selectedReceipt.regid || '-'} / {selectedReceipt.uin || '-'}</span>
               </div>
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <span className="text-surface-500">Counters DC / GC / ZNUM</span>
                 <span className="font-mono text-xs">{selectedReceipt.dc ?? '-'} / {selectedReceipt.gc ?? '-'} / {selectedReceipt.znum || '-'}</span>
               </div>

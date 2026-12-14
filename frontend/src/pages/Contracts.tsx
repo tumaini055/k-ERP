@@ -184,7 +184,7 @@ export default function Contracts() {
       </div>
 
       {/* Filters */}
-      <div className="mb-4 flex flex-wrap items-center gap-3">
+      <div className="mb-4 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:items-center">
         <div className="relative flex-1 max-w-xs">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-surface-400" />
           <input className="input pl-9" placeholder="Search contracts..." value={search} onChange={e => setSearch(e.target.value)} />
@@ -240,7 +240,7 @@ export default function Contracts() {
 
       {/* Side Panel */}
       {selected && detail && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/30">
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/40">
           <div className="w-full max-w-xl bg-white shadow-xl overflow-y-auto dark:bg-surface-800">
             <div className="sticky top-0 z-10 flex items-center justify-between border-b border-surface-200 bg-white p-4 dark:border-surface-700 dark:bg-surface-800">
               <div>
@@ -266,12 +266,12 @@ export default function Contracts() {
               {detailTab === 'overview' && (
                 <div className="space-y-5">
                   {/* Status + Actions */}
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <select value={detail.status} onChange={e => updateStatus(detail, e.target.value as ContractStatus)}
                       className={`rounded-lg border px-3 py-1.5 text-sm font-medium capitalize ${invStatusColors[detail.status] || 'bg-surface-100 text-surface-600'}`}>
                       {statuses.map(s => <option key={s} value={s}>{getStatusLabel(s)}</option>)}
                     </select>
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                       <button onClick={openEdit} className="btn-secondary text-xs py-1.5 px-3"><Edit2 size={14} className="mr-1" /> Edit</button>
                       <button onClick={() => handleDelete(detail.id)} className="btn-secondary text-xs py-1.5 px-3 text-red-600 border-red-200 hover:bg-red-50">
                         <Trash2 size={14} className="mr-1" /> Delete
@@ -338,7 +338,7 @@ export default function Contracts() {
                   ) : (
                     (detail.renewals || []).map(r => (
                       <div key={r.id} className="rounded-lg border border-surface-200 p-4 dark:border-surface-700">
-                        <div className="flex items-center justify-between">
+                        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                           <div className="flex items-center gap-2">
                             <Calendar size={16} className="text-primary-500" />
                             <span className="font-medium">{formatDate(r.renewal_date)}</span>
@@ -362,9 +362,9 @@ export default function Contracts() {
 
       {/* Create/Edit Modal */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30" onClick={() => setShowModal(false)}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-3 sm:p-4" onClick={() => setShowModal(false)}>
           <div className="w-full max-w-lg bg-white rounded-xl shadow-xl p-6 dark:bg-surface-800" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between mb-5">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between mb-5">
               <h2 className="text-lg font-semibold">{editing ? 'Edit Contract' : 'New Contract'}</h2>
               <button onClick={() => setShowModal(false)} className="rounded-lg p-2 text-surface-400 hover:bg-surface-100"><X size={20} /></button>
             </div>
@@ -428,9 +428,9 @@ export default function Contracts() {
 
       {/* Record Renewal Modal */}
       {showRenewal && detail && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30" onClick={() => setShowRenewal(false)}>
-          <div className="w-full max-w-md bg-white rounded-xl shadow-xl p-6 dark:bg-surface-800" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between mb-5">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-3 sm:p-4" onClick={() => setShowRenewal(false)}>
+          <div className="modal-panel-sm" onClick={e => e.stopPropagation()}>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between mb-5">
               <h2 className="text-lg font-semibold">Record Renewal</h2>
               <button onClick={() => setShowRenewal(false)} className="rounded-lg p-2 text-surface-400 hover:bg-surface-100"><X size={20} /></button>
             </div>

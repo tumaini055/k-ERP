@@ -673,7 +673,7 @@ export default function Mail() {
 
             <section className="flex w-full flex-1 flex-col border-b border-surface-200 dark:border-surface-700 lg:border-b-0">
               <div className="flex gap-2 border-b border-surface-200 p-3 dark:border-surface-700">
-                <div className="relative flex-1">
+                <div className="relative w-full sm:flex-1">
                   <Search size={15} className="absolute left-3 top-2.5 text-surface-400" />
                   <input
                     className="input py-2 pl-9"

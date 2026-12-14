@@ -597,7 +597,7 @@ export default function ISP() {
 
       {/* Monthly Collections */}
       <div className="mb-6">
-        <div className="flex items-center justify-between mb-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-3">
           <button onClick={() => setShowMonthlyColl(!showMonthlyColl)} className="text-sm font-semibold text-surface-700 dark:text-surface-300 flex items-center gap-2 hover:text-surface-900">
             <DollarSign size={16} className="text-emerald-500" /> Monthly Collections
             <ChevronDown size={14} className={`transition-transform ${showMonthlyColl ? '' : '-rotate-90'}`} />
@@ -682,7 +682,7 @@ export default function ISP() {
 
       {/* Receipts - Paid Invoices */}
       <div className="mb-6">
-        <div className="flex items-center justify-between mb-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-3">
           <button onClick={() => setShowReceipts(!showReceipts)} className="text-sm font-semibold text-surface-700 dark:text-surface-300 flex items-center gap-2 hover:text-surface-900">
             <CheckCircle2 size={16} className="text-green-500" /> Receipts ({receipts.length})
             <ChevronDown size={14} className={`transition-transform ${showReceipts ? '' : '-rotate-90'}`} />
@@ -759,7 +759,7 @@ export default function ISP() {
 
       {/* Subscription End Dates */}
       <div className="mb-6">
-        <div className="flex items-center justify-between mb-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-3">
           <h3 className="text-sm font-semibold text-surface-700 dark:text-surface-300 flex items-center gap-2">
             <Calendar size={16} className="text-primary-500" /> Subscription End Dates
             {subsLoading && <RefreshCw size={14} className="animate-spin text-surface-400" />}
@@ -868,16 +868,16 @@ export default function ISP() {
       )}
 
       {/* Filters */}
-      <div className="mb-4 flex flex-wrap items-center gap-3">
+      <div className="mb-4 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:items-center">
         <div className="relative flex-1 max-w-xs">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-surface-400" />
           <input className="input pl-9" placeholder="Search subscriber or customer..." value={search} onChange={e => setSearch(e.target.value)} />
         </div>
-        <select className="input w-auto min-w-[130px]" value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
+        <select className="input w-auto min-w-0 sm:min-w-[130px]" value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
           <option value="">All Statuses</option>
           {serviceStatuses.map(s => <option key={s} value={s}>{getStatusLabel(s)}</option>)}
         </select>
-        <select className="input w-auto min-w-[140px]" value={pkgFilter} onChange={e => setPkgFilter(e.target.value)}>
+        <select className="input w-auto min-w-0 sm:min-w-[140px]" value={pkgFilter} onChange={e => setPkgFilter(e.target.value)}>
           <option value="">All Packages</option>
           {packages.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
         </select>
@@ -953,7 +953,7 @@ export default function ISP() {
 
       {/* Subscriber Side Panel */}
       {selectedSub && subDetail && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/30">
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/40">
           <div className="w-full max-w-xl bg-white shadow-xl overflow-y-auto dark:bg-surface-800">
             <div className="sticky top-0 z-10 flex items-center justify-between border-b border-surface-200 bg-white p-4 dark:border-surface-700 dark:bg-surface-800">
               <div>
@@ -1061,7 +1061,7 @@ export default function ISP() {
                     </div>
                   ) : sd.package && (
                     <div className="rounded-lg border border-primary-200 bg-primary-50 p-4 dark:border-primary-800 dark:bg-primary-900/20">
-                      <div className="flex items-center justify-between">
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div>
                           <p className="text-sm font-semibold text-primary-700 dark:text-primary-300">{sd.package.name}</p>
                           <p className="text-xs text-primary-500">{sd.package.bandwidth_download}/{sd.package.bandwidth_upload} {sd.package.bandwidth_unit}</p>
@@ -1302,7 +1302,7 @@ export default function ISP() {
       {showPkgModal && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50">
           <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl dark:bg-surface-800 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6">
               <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-50">{editingPkg ? 'Edit Package' : 'New Package'}</h2>
               <button onClick={() => setShowPkgModal(false)} className="rounded-lg p-2 text-surface-400 hover:bg-surface-100"><X size={20} /></button>
             </div>
@@ -1379,7 +1379,7 @@ export default function ISP() {
       {showSubModal && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50">
           <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl dark:bg-surface-800 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6">
               <h2 className="text-lg font-semibold text-surface-900 dark:text-surface-50">Add Subscriber</h2>
               <button onClick={() => setShowSubModal(false)} className="rounded-lg p-2 text-surface-400 hover:bg-surface-100"><X size={20} /></button>
             </div>
@@ -1493,7 +1493,7 @@ export default function ISP() {
       {showBillingModal && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50">
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl dark:bg-surface-800">
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4">
               <h2 className="text-lg font-semibold">Create Invoice</h2>
               <button onClick={() => setShowBillingModal(false)} className="rounded-lg p-2 text-surface-400 hover:bg-surface-100"><X size={20} /></button>
             </div>
@@ -1554,7 +1554,7 @@ export default function ISP() {
       {showPayModal && payingBill && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50">
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl dark:bg-surface-800">
-            <div className="flex items-center justify-between mb-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-4">
               <h2 className="text-lg font-semibold">Record Payment</h2>
               <button onClick={() => setShowPayModal(false)} className="rounded-lg p-2 text-surface-400 hover:bg-surface-100"><X size={20} /></button>
             </div>
@@ -1597,8 +1597,8 @@ export default function ISP() {
       {/* Single SMS Modal */}
       {showSingleSms && singleSmsSub && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl dark:bg-surface-800">
-            <div className="flex items-center justify-between mb-5">
+          <div className="modal-panel-sm">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between mb-5">
               <h2 className="text-lg font-semibold flex items-center gap-2"><MessageSquare size={18} className="text-primary-500" /> Send SMS</h2>
               <button onClick={() => setShowSingleSms(false)} className="rounded-lg p-2 text-surface-400 hover:bg-surface-100"><X size={20} /></button>
             </div>
@@ -1649,7 +1649,7 @@ export default function ISP() {
       {showBulkSms && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50">
           <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-xl dark:bg-surface-800 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6">
               <h2 className="text-lg font-semibold flex items-center gap-2"><MessageSquare size={18} className="text-primary-500" /> Bulk SMS</h2>
               <button onClick={() => { setShowBulkSms(false); setBulkSmsResult(null); setBulkSmsMessage(''); }} className="rounded-lg p-2 text-surface-400 hover:bg-surface-100"><X size={20} /></button>
             </div>
