@@ -53,8 +53,8 @@ export default function Sidebar({ mobileOpen, onClose, collapsed, onToggleCollap
       )}
       <aside
         className={cn(
-          'fixed left-0 top-0 z-50 flex h-screen h-dvh flex-col border-r border-surface-200 bg-white transition-all duration-300 dark:border-surface-700 dark:bg-surface-800',
-          collapsedRail ? 'w-16' : 'w-64',
+          'fixed left-0 top-0 z-50 flex h-dvh flex-col border-r border-surface-200 bg-white pt-[env(safe-area-inset-top)] transition-all duration-300 dark:border-surface-700 dark:bg-surface-800',
+          collapsedRail ? 'w-16' : 'w-[min(18rem,calc(100vw-3.5rem))] sm:w-64',
           'max-lg:transition-transform max-lg:duration-300',
           mobileOpen ? 'max-lg:translate-x-0' : 'max-lg:-translate-x-full'
         )}

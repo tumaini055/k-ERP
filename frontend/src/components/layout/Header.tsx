@@ -80,7 +80,7 @@ export default function Header({ onToggleSidebar }: HeaderProps) {
   };
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-2 border-b border-surface-200 bg-white/80 px-3 backdrop-blur-sm dark:border-surface-700 dark:bg-surface-800/80 sm:px-6">
+    <header className="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-2 border-b border-surface-200 bg-white/90 px-3 pt-[max(env(safe-area-inset-top),0.5rem)] pb-2 backdrop-blur-sm dark:border-surface-700 dark:bg-surface-800/90 sm:px-6 sm:pt-2">
       <div className="flex min-w-0 items-center gap-2 sm:gap-4">
         <button onClick={onToggleSidebar} aria-label="Open navigation" className="icon-btn lg:hidden">
           <Menu size={22} />
