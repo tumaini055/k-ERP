@@ -657,16 +657,58 @@ export async function sendIspExpirySmsNotifications(opts?: { force?: boolean; wi
 
     const expired = summary.filter((s: any) => s.status === 'expired');
     const expiring = summary.filter((s: any) => s.status === 'expiring');
+    const fmtDate = (v: string) => {
+      const d = new Date(v + 'T00:00:00');
+      return Number.isNaN(d.getTime()) ? v : d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+    };
     const lines: string[] = [];
-    lines.push(`K-CONNECT ISP ALERT ${today}`);
-    if (expired.length) lines.push(`Expired(${expired.length}):`);
-    for (const s of expired.slice(0, 8)) lines.push(`- ${s.customer_name} (${s.subscriber_code}) ${s.end_date}`);
-    if (expired.length > 8) lines.push(`- +${expired.length - 8} more expired`);
-    if (expiring.length) lines.push(`Expiring(${expiring.length}):`);
-    for (const s of expiring.slice(0, 8)) lines.push(`- ${s.customer_name} (${s.subscriber_code}) ${s.end_date}`);
-    if (expiring.length > 8) lines.push(`- +${expiring.length - 8} more expiring`);
-    let message = lines.join('\n');
-    if (message.length > 480) message = message.slice(0, 477) + '...';
+    lines.push('K-CONNECT ISP ALERT');
+    lines.push(`Date: ${fmtDate(today)}`);
+    lines.push(`Summary: ${expired.length} expired, ${expiring.length} expiring soon`);
+    lines.push('');
+
+    if (expired.length) {
+      lines.push(`EXPIRED (${expired.length})`);
+      for (const s of expired.slice(0, 6)) {
+        const days = Math.abs(Number(s.days_remaining || 0));
+        lines.push(`${expired.indexOf(s) + 1}. ${s.customer_name}`);
+        lines.push(`   ID: ${s.subscriber_code} | Expired: ${fmtDate(s.end_date)} (${days} day${days === 1 ? '' : 's'} ago)`);
+      }
+      if (expired.length > 6) lines.push(`   +${expired.length - 6} more expired`);
+      lines.push('');
+    }
+
+    if (expiring.length) {
+      lines.push(`EXPIRING SOON (${expiring.length})`);
+      for (const s of expiring.slice(0, 6)) {
+        const days = Number(s.days_remaining || 0);
+        const when = days === 0 ? 'today' : `in ${days} day${days === 1 ? '' : 's'}`;
+        lines.push(`${expiring.indexOf(s) + 1}. ${s.customer_name}`);
+        lines.push(`   ID: ${s.subscriber_code} | Expires: ${fmtDate(s.end_date)} (${when})`);
+      }
+      if (expiring.length > 6) lines.push(`   +${expiring.length - 6} more expiring`);
+      lines.push('');
+    }
+
+    lines.push('Please follow up for renewal/payment.');
+    let message = lines.join('\n').trim();
+    if (message.length > 700) {
+      const compact: string[] = [];
+      compact.push('K-CONNECT ISP ALERT');
+      compact.push(`Date: ${fmtDate(today)} | Expired: ${expired.length} | Expiring: ${expiring.length}`);
+      if (expired.length) {
+        compact.push('EXPIRED:');
+        for (const s of expired.slice(0, 5)) compact.push(`- ${s.customer_name} (${s.subscriber_code}) ${fmtDate(s.end_date)}`);
+        if (expired.length > 5) compact.push(`+${expired.length - 5} more expired`);
+      }
+      if (expiring.length) {
+        compact.push('EXPIRING:');
+        for (const s of expiring.slice(0, 5)) compact.push(`- ${s.customer_name} (${s.subscriber_code}) ${fmtDate(s.end_date)}`);
+        if (expiring.length > 5) compact.push(`+${expiring.length - 5} more expiring`);
+      }
+      compact.push('Please follow up for renewal.');
+      message = compact.join('\n');
+    }
 
     const { sendBulkSms } = require('../utils/sms');
     const smsResult = await sendBulkSms(apiKey, secretKey, senderName, recipients, message);
