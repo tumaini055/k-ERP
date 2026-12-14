@@ -102,9 +102,8 @@ router.get('/subscribers', checkPermission('isp', 'canView'), async (req: AuthRe
 router.post('/subscribers', checkPermission('isp', 'canCreate'), async (req: AuthRequest, res: Response) => {
   try {
     const rawNotes = String(req.body?.notes ?? '').trim();
-    const noteDigits = (rawNotes.match(/\d+/g) || []).join('');
     const providedCode = String(req.body?.subscriber_code ?? '').trim();
-    const subscriber_code = providedCode || (noteDigits ? `ISP-${noteDigits}` : `ISP-${Date.now().toString().slice(-6)}`);
+    const subscriber_code = providedCode || rawNotes || `ISP-${Date.now().toString().slice(-6)}`;
 
     const { data, error } = await supabase
       .from('isp_subscribers')
@@ -130,9 +129,8 @@ router.put('/subscribers/:id', checkPermission('isp', 'canEdit'), async (req: Au
     if (payload.notes !== undefined) {
       const rawNotes = String(payload.notes ?? '').trim();
       payload.notes = rawNotes || null;
-      if (!payload.subscriber_code) {
-        const noteDigits = (rawNotes.match(/\d+/g) || []).join('');
-        if (noteDigits) payload.subscriber_code = `ISP-${noteDigits}`;
+      if (!payload.subscriber_code && rawNotes) {
+        payload.subscriber_code = rawNotes;
       }
     }
 
