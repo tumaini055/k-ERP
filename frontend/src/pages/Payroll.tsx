@@ -10,6 +10,20 @@ import { useAuth } from '../context/AuthContext';
 import { PayrollRecord, PayrollSummary } from '../types';
 import { formatCurrency, formatDate, getStatusColor, getStatusLabel } from '../lib/utils';
 
+type PayrollEmployee = {
+  id: string;
+  employee_id?: string | null;
+  first_name: string;
+  last_name: string;
+  email?: string;
+  department?: string | null;
+  position?: string | null;
+  salary: number;
+  has_contract: boolean;
+  payslip_exists: boolean;
+  net: number;
+};
+
 const emptySummary: PayrollSummary = {
   total_records: 0,
   total_gross: 0,
@@ -56,6 +70,10 @@ export default function Payroll() {
     tax_rate: '0',
     notes: '',
   });
+  const [eligibleEmployees, setEligibleEmployees] = useState<PayrollEmployee[]>([]);
+  const [eligibleLoading, setEligibleLoading] = useState(false);
+  const [salaryInputs, setSalaryInputs] = useState<Record<string, string>>({});
+  const [savingSalaries, setSavingSalaries] = useState(false);
 
   const [editing, setEditing] = useState<PayrollRecord | null>(null);
   const [editForm, setEditForm] = useState({
@@ -93,6 +111,51 @@ export default function Payroll() {
     else void fetchRecords();
   };
 
+  const fetchEligibleEmployees = async () => {
+    setEligibleLoading(true);
+    try {
+      const params = {
+        period_month: Number(generateForm.period_month),
+        period_year: Number(generateForm.period_year),
+        allowances: Number(generateForm.allowances) || 0,
+        deductions: Number(generateForm.deductions) || 0,
+        tax_rate: Number(generateForm.tax_rate) || 0,
+      };
+      const res = await dataService.getPayrollEmployees(params);
+      const rows = (res?.data || []) as PayrollEmployee[];
+      setEligibleEmployees(rows);
+      setSalaryInputs(Object.fromEntries(rows.map((row) => [row.id, String(row.salary || '')])));
+    } catch (error: any) {
+      toast.error(error?.response?.data?.error || 'Failed to load staff payroll data');
+    } finally {
+      setEligibleLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (showGenerate) void fetchEligibleEmployees();
+  }, [showGenerate, generateForm.period_month, generateForm.period_year, generateForm.allowances, generateForm.deductions, generateForm.tax_rate]);
+
+  const handleSaveSalaries = async () => {
+    const changed = eligibleEmployees
+      .map((employee) => ({ user_id: employee.id, salary: Number(salaryInputs[employee.id] || 0) }))
+      .filter((item) => Number.isFinite(item.salary) && item.salary >= 0);
+    if (!changed.length) {
+      toast.error('No staff salaries to save');
+      return;
+    }
+    setSavingSalaries(true);
+    try {
+      await dataService.savePayrollSalaries({ salaries: changed, period_month: generateForm.period_month, period_year: generateForm.period_year });
+      toast.success('Staff salaries saved');
+      await fetchEligibleEmployees();
+    } catch (error: any) {
+      toast.error(error?.response?.data?.error || 'Failed to save salaries');
+    } finally {
+      setSavingSalaries(false);
+    }
+  };
+
   const handleGenerate = async () => {
     setSubmitting(true);
     try {
@@ -106,7 +169,8 @@ export default function Payroll() {
       });
       const generated = Number(response?.generated || response?.data?.length || 0);
       const skipped = Number(response?.skipped || 0);
-      toast.success(`${generated} payslip${generated === 1 ? '' : 's'} generated${skipped ? `, ${skipped} skipped` : ''}`);
+      const message = String(response?.message || '').trim();
+      toast.success(message || `${generated} payslip${generated === 1 ? '' : 's'} generated${skipped ? `, ${skipped} skipped` : ''}`);
       setShowGenerate(false);
       setMonth(Number(generateForm.period_month));
       setYear(Number(generateForm.period_year));
@@ -255,7 +319,15 @@ export default function Payroll() {
         </div>
       </div>
 
-      <div className="mb-4 flex flex-wrap items-center gap-3">
+      <div className="mb-4 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900 dark:border-blue-800 dark:bg-blue-950/40 dark:text-blue-100">
+        <p className="font-semibold">How payroll works</p>
+        <p className="mt-1">
+          1) Click Generate Payroll, 2) set each staff member’s salary if it is missing, 3) generate the month’s payslips,
+          4) approve, mark paid, and download the payslip PDF.
+        </p>
+      </div>
+
+      <div className="mb-4 grid grid-cols-1 gap-3 sm:flex sm:flex-wrap sm:items-center">
         <div className="relative">
           <CalendarDays size={17} className="absolute left-3 top-1/2 -translate-y-1/2 text-surface-400" />
           <select
@@ -271,14 +343,14 @@ export default function Payroll() {
         <select
           value={year}
           onChange={(e) => { setYear(Number(e.target.value)); resetPageAndFetch(); }}
-          className="input w-auto"
+          className="input w-full sm:w-auto"
         >
           {yearOptions.map((option) => <option key={option} value={option}>{option}</option>)}
         </select>
         <select
           value={status}
           onChange={(e) => { setStatus(e.target.value); resetPageAndFetch(); }}
-          className="input w-auto"
+          className="input w-full sm:w-auto"
         >
           <option value="">All statuses</option>
           <option value="pending">Pending</option>
@@ -286,7 +358,7 @@ export default function Payroll() {
           <option value="paid">Paid</option>
           <option value="cancelled">Cancelled</option>
         </select>
-        <div className="relative min-w-[220px] flex-1 md:max-w-sm">
+        <div className="relative min-w-0 sm:min-w-[220px] flex-1 md:max-w-sm">
           <Search size={17} className="absolute left-3 top-1/2 -translate-y-1/2 text-surface-400" />
           <input
             type="search"
@@ -416,85 +488,107 @@ export default function Payroll() {
 
       {showGenerate && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-black/50 p-4" onClick={() => setShowGenerate(false)}>
-          <div className="w-full max-w-lg rounded-xl bg-white p-5 shadow-xl dark:bg-surface-800" onClick={(event) => event.stopPropagation()}>
-            <div className="mb-4 flex items-center justify-between">
+          <div className="w-full max-w-5xl rounded-xl bg-white p-5 shadow-xl dark:bg-surface-800" onClick={(event) => event.stopPropagation()}>
+            <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h2 className="text-lg font-bold text-surface-900 dark:text-surface-50">Generate Payroll</h2>
-                <p className="text-sm text-surface-500">Creates pending payslips for active employees with contracts</p>
+                <p className="text-sm text-surface-500">Set salaries, review staff, then generate pending payslips for the selected month</p>
               </div>
               <button onClick={() => setShowGenerate(false)} className="icon-btn"><X size={18} /></button>
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4 md:grid-cols-3 xl:grid-cols-6">
               <label className="block">
                 <span className="mb-1 block text-xs font-medium text-surface-500">Month</span>
-                <select
-                  value={generateForm.period_month}
-                  onChange={(e) => setGenerateForm({ ...generateForm, period_month: Number(e.target.value) })}
-                  className="input"
-                >
+                <select value={generateForm.period_month} onChange={(e) => setGenerateForm({ ...generateForm, period_month: Number(e.target.value) })} className="input">
                   {monthNames.map((name, idx) => <option key={name} value={idx + 1}>{name}</option>)}
                 </select>
               </label>
               <label className="block">
                 <span className="mb-1 block text-xs font-medium text-surface-500">Year</span>
-                <select
-                  value={generateForm.period_year}
-                  onChange={(e) => setGenerateForm({ ...generateForm, period_year: Number(e.target.value) })}
-                  className="input"
-                >
+                <select value={generateForm.period_year} onChange={(e) => setGenerateForm({ ...generateForm, period_year: Number(e.target.value) })} className="input">
                   {yearOptions.map((option) => <option key={option} value={option}>{option}</option>)}
                 </select>
               </label>
               <label className="block">
-                <span className="mb-1 block text-xs font-medium text-surface-500">Allowances per employee</span>
-                <input
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  value={generateForm.allowances}
-                  onChange={(e) => setGenerateForm({ ...generateForm, allowances: e.target.value })}
-                  className="input"
-                />
+                <span className="mb-1 block text-xs font-medium text-surface-500">Allowances / staff</span>
+                <input type="number" min="0" step="0.01" value={generateForm.allowances} onChange={(e) => setGenerateForm({ ...generateForm, allowances: e.target.value })} className="input" />
               </label>
               <label className="block">
-                <span className="mb-1 block text-xs font-medium text-surface-500">Deductions per employee</span>
-                <input
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  value={generateForm.deductions}
-                  onChange={(e) => setGenerateForm({ ...generateForm, deductions: e.target.value })}
-                  className="input"
-                />
+                <span className="mb-1 block text-xs font-medium text-surface-500">Deductions / staff</span>
+                <input type="number" min="0" step="0.01" value={generateForm.deductions} onChange={(e) => setGenerateForm({ ...generateForm, deductions: e.target.value })} className="input" />
               </label>
-              <label className="block sm:col-span-2">
+              <label className="block">
                 <span className="mb-1 block text-xs font-medium text-surface-500">Tax rate (%)</span>
-                <input
-                  type="number"
-                  min="0"
-                  max="100"
-                  step="0.01"
-                  value={generateForm.tax_rate}
-                  onChange={(e) => setGenerateForm({ ...generateForm, tax_rate: e.target.value })}
-                  className="input"
-                />
+                <input type="number" min="0" max="100" step="0.01" value={generateForm.tax_rate} onChange={(e) => setGenerateForm({ ...generateForm, tax_rate: e.target.value })} className="input" />
               </label>
-              <label className="block sm:col-span-2">
+              <label className="block md:col-span-3 xl:col-span-1">
                 <span className="mb-1 block text-xs font-medium text-surface-500">Notes</span>
-                <textarea
-                  rows={3}
-                  value={generateForm.notes}
-                  onChange={(e) => setGenerateForm({ ...generateForm, notes: e.target.value })}
-                  className="input resize-none"
-                  placeholder="Optional payroll run notes"
-                />
+                <input value={generateForm.notes} onChange={(e) => setGenerateForm({ ...generateForm, notes: e.target.value })} className="input" placeholder="Optional" />
               </label>
             </div>
+
+            <div className="mt-5 overflow-hidden rounded-lg border border-surface-200 dark:border-surface-700">
+              <div className="flex items-center justify-between border-b border-surface-200 px-4 py-3 dark:border-surface-700">
+                <div>
+                  <p className="text-sm font-semibold text-surface-900 dark:text-surface-50">Staff to be paid</p>
+                  <p className="text-xs text-surface-500">Set a salary for staff with no contract/salary. Staff with salary 0 are skipped.</p>
+                </div>
+                <button onClick={() => void handleSaveSalaries()} className="btn-secondary text-xs py-1.5 px-3" disabled={savingSalaries || eligibleLoading}>
+                  {savingSalaries ? <Loader2 size={14} className="mr-1 animate-spin" /> : <Check size={14} className="mr-1" />} Save Salaries
+                </button>
+              </div>
+              <div className="max-h-[340px] overflow-auto">
+                <table className="table">
+                  <thead>
+                    <tr>
+                      <th>Staff</th>
+                      <th>Department</th>
+                      <th className="w-40">Salary</th>
+                      <th className="text-right">Est. Net</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {eligibleLoading ? (
+                      <tr><td colSpan={5} className="py-10 text-center text-surface-400"><Loader2 size={20} className="mx-auto animate-spin" /></td></tr>
+                    ) : eligibleEmployees.length === 0 ? (
+                      <tr><td colSpan={5} className="py-10 text-center text-surface-400">No active staff found.</td></tr>
+                    ) : eligibleEmployees.map((employee) => (
+                      <tr key={employee.id}>
+                        <td>
+                          <p className="text-sm font-medium text-surface-900 dark:text-surface-50">{employee.first_name} {employee.last_name}</p>
+                          <p className="text-xs text-surface-400">{employee.employee_id || employee.email || 'Staff'}</p>
+                        </td>
+                        <td className="text-sm text-surface-500">{employee.department || '-'}{employee.position ? ` / ${employee.position}` : ''}</td>
+                        <td>
+                          <input
+                            type="number"
+                            min="0"
+                            step="0.01"
+                            value={salaryInputs[employee.id] ?? ''}
+                            onChange={(e) => setSalaryInputs({ ...salaryInputs, [employee.id]: e.target.value })}
+                            className="input py-1.5"
+                            placeholder="0"
+                          />
+                        </td>
+                        <td className="text-right text-sm font-medium text-emerald-600 dark:text-emerald-400">{formatCurrency(Number(employee.net || 0))}</td>
+                        <td>
+                          {employee.payslip_exists ? <span className="badge badge-info">Payslip exists</span>
+                            : Number(salaryInputs[employee.id] || 0) > 0 ? <span className="badge badge-success">Ready</span>
+                            : <span className="badge badge-warning">Missing salary</span>}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
             <div className="mt-5 flex justify-end gap-2">
               <button onClick={() => setShowGenerate(false)} className="btn-secondary">Cancel</button>
               <button onClick={() => void handleGenerate()} className="btn-primary" disabled={submitting}>
                 {submitting ? <Loader2 size={16} className="mr-1 animate-spin" /> : <Wallet size={16} className="mr-1" />}
-                Generate
+                Generate Payslips
               </button>
             </div>
           </div>
@@ -504,7 +598,7 @@ export default function Payroll() {
       {editing && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center overflow-y-auto bg-black/50 p-4" onClick={() => setEditing(null)}>
           <div className="w-full max-w-lg rounded-xl bg-white p-5 shadow-xl dark:bg-surface-800" onClick={(event) => event.stopPropagation()}>
-            <div className="mb-4 flex items-center justify-between">
+            <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h2 className="text-lg font-bold text-surface-900 dark:text-surface-50">Edit Payslip</h2>
                 <p className="text-sm text-surface-500">{employeeName(editing)} · {editing.payslip_number}</p>

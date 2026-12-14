@@ -162,6 +162,195 @@ function formatPeriod(month: number, year: number): string {
   });
 }
 
+router.get('/employees', checkPermission('payroll', 'canView'), async (req: AuthRequest, res: Response) => {
+  try {
+    const { month, year } = getPeriod(req);
+    const allowances = Math.max(0, toNumber(req.query.allowances));
+    const deductions = Math.max(0, toNumber(req.query.deductions));
+    const taxRate = Math.min(100, Math.max(0, toNumber(req.query.tax_rate)));
+    const from = monthStart(year, month);
+    const until = monthEnd(year, month);
+    const workingDays = workingDaysInMonth(year, month);
+    const companyId = await resolveCompanyId(req.user!.id, req.user?.company_id);
+
+    let usersQuery = supabase
+      .from('users')
+      .select('id, employee_id, first_name, last_name, email, department, position, company_id')
+      .eq('is_active', true)
+      .neq('role', 'customer');
+    if (companyId) usersQuery = usersQuery.or(`company_id.eq.${companyId},company_id.is.null`);
+    if (isSelfServiceRole(req.user!.role)) usersQuery = usersQuery.eq('id', req.user!.id);
+    const { data: employees, error: usersError } = await usersQuery.order('first_name', { ascending: true });
+    if (usersError) throw usersError;
+
+    const employeeRows = (employees || []) as any[];
+    const ids = employeeRows.map((employee) => employee.id);
+    const { data: contracts } = ids.length
+      ? await supabase
+        .from('employee_contracts')
+        .select('user_id, salary, is_active, start_date')
+        .in('user_id', ids)
+      : { data: [] };
+    const { data: attendance } = ids.length
+      ? await supabase
+        .from('attendance')
+        .select('user_id, date, status')
+        .gte('date', from)
+        .lt('date', until)
+        .in('user_id', ids)
+      : { data: [] };
+    const { data: leaves } = ids.length
+      ? await supabase
+        .from('leave_requests')
+        .select('user_id, start_date, end_date, status')
+        .eq('status', 'approved')
+        .in('user_id', ids)
+      : { data: [] };
+    const { data: existing } = ids.length
+      ? await supabase
+        .from('payroll')
+        .select('user_id')
+        .eq('period_month', month)
+        .eq('period_year', year)
+        .in('user_id', ids)
+      : { data: [] };
+
+    const contractsByUser = new Map<string, any>();
+    (contracts || []).forEach((contract: any) => {
+      if (!contract.is_active) return;
+      const current = contractsByUser.get(contract.user_id);
+      if (!current || String(contract.start_date || '') > String(current.start_date || '')) {
+        contractsByUser.set(contract.user_id, contract);
+      }
+    });
+
+    const attendanceByUser = new Map<string, Map<string, string>>();
+    (attendance || []).forEach((record: any) => {
+      if (!record.date) return;
+      if (!attendanceByUser.has(record.user_id)) attendanceByUser.set(record.user_id, new Map());
+      attendanceByUser.get(record.user_id)!.set(String(record.date).slice(0, 10), String(record.status || '').toLowerCase());
+    });
+
+    const leaveDaysByUser = new Map<string, number>();
+    (leaves || []).forEach((leave: any) => {
+      if (!leave.start_date || !leave.end_date) return;
+      const days = overlapLeaveDays(leave.start_date, leave.end_date, from, until);
+      leaveDaysByUser.set(leave.user_id, (leaveDaysByUser.get(leave.user_id) || 0) + days);
+    });
+
+    const existingIds = new Set((existing || []).map((row: any) => row.user_id));
+    const rows = employeeRows.map((employee) => {
+      const salary = roundMoney(toNumber(contractsByUser.get(employee.id)?.salary));
+      const records = attendanceByUser.get(employee.id) || new Map<string, string>();
+      let presentDays = 0;
+      records.forEach((status) => {
+        if (status === 'present' || status === 'late') presentDays += 1;
+        else if (status === 'half_day') presentDays += 0.5;
+      });
+      const absentDays = Array.from(records.values()).filter((status) => status === 'absent').length;
+      const leaveDays = leaveDaysByUser.get(employee.id) || 0;
+      if (!records.size) presentDays = Math.max(0, workingDays - leaveDays - absentDays);
+      const gross = roundMoney(salary + allowances);
+      const tax = roundMoney(Math.max(0, gross - deductions) * taxRate / 100);
+      const net = roundMoney(Math.max(0, gross - deductions - tax));
+      return {
+        id: employee.id,
+        employee_id: employee.employee_id || null,
+        first_name: employee.first_name,
+        last_name: employee.last_name,
+        email: employee.email,
+        department: employee.department || null,
+        position: employee.position || null,
+        salary,
+        has_contract: Boolean(contractsByUser.get(employee.id)),
+        payslip_exists: existingIds.has(employee.id),
+        working_days: workingDays,
+        present_days: presentDays,
+        absent_days: absentDays,
+        leave_days: leaveDays,
+        gross,
+        tax,
+        net,
+      };
+    });
+
+    res.json({
+      data: rows,
+      summary: {
+        total_staff: rows.length,
+        staff_with_salary: rows.filter((row) => row.salary > 0).length,
+        staff_without_salary: rows.filter((row) => row.salary <= 0).length,
+        estimated_net: roundMoney(rows.reduce((sum, row) => sum + row.net, 0)),
+      },
+    });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to fetch payroll employees' });
+  }
+});
+
+router.post('/salaries', checkPermission('payroll', 'canEdit'), async (req: AuthRequest, res: Response) => {
+  try {
+    const input = Array.isArray(req.body.salaries) ? req.body.salaries : [req.body];
+    const salaries = input
+      .map((item: any) => ({ user_id: String(item?.user_id || ''), salary: roundMoney(Math.max(0, toNumber(item?.salary))) }))
+      .filter((item: any) => item.user_id);
+    if (!salaries.length) {
+      res.status(400).json({ error: 'No staff salaries were provided' });
+      return;
+    }
+
+    const companyId = await resolveCompanyId(req.user!.id, req.user?.company_id);
+    const ids = salaries.map((item: any) => item.user_id);
+    let usersQuery = supabase.from('users').select('id').in('id', ids);
+    if (companyId) usersQuery = usersQuery.eq('company_id', companyId);
+    const { data: users } = await usersQuery;
+    const allowedIds = new Set((users || []).map((user: any) => user.id));
+    const allowedSalaries = salaries.filter((item: any) => allowedIds.has(item.user_id));
+    if (!allowedSalaries.length) {
+      res.status(404).json({ error: 'No matching employees found' });
+      return;
+    }
+
+    const { data: existingContracts } = await supabase
+      .from('employee_contracts')
+      .select('id, user_id, salary, start_date')
+      .in('user_id', allowedSalaries.map((item: any) => item.user_id));
+    const contractsByUser = new Map<string, any>();
+    (existingContracts || []).forEach((contract: any) => {
+      const current = contractsByUser.get(contract.user_id);
+      if (!current || String(contract.start_date || '') > String(current.start_date || '')) {
+        contractsByUser.set(contract.user_id, contract);
+      }
+    });
+
+    const { month, year } = getPeriod(req);
+    for (const item of allowedSalaries) {
+      const contract = contractsByUser.get(item.user_id);
+      if (contract) {
+        const { error } = await supabase
+          .from('employee_contracts')
+          .update({ salary: item.salary, is_active: true, updated_at: new Date().toISOString() })
+          .eq('id', contract.id);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase.from('employee_contracts').insert({
+          user_id: item.user_id,
+          contract_number: `ECT-${year}-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+          contract_type: 'permanent',
+          start_date: monthStart(year, month),
+          salary: item.salary,
+          is_active: true,
+        });
+        if (error) throw error;
+      }
+    }
+
+    res.json({ data: { updated: allowedSalaries.length }, message: 'Staff salaries saved' });
+  } catch (error: any) {
+    res.status(500).json({ error: error?.message || 'Failed to save staff salaries' });
+  }
+});
+
 router.get('/summary', checkPermission('payroll', 'canView'), async (req: AuthRequest, res: Response) => {
   try {
     const { month, year } = getPeriod(req);
