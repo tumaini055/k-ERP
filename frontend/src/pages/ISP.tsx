@@ -1175,12 +1175,12 @@ export default function ISP() {
 
                   {editingSub ? (
                     <div>
-                      <p className="text-xs text-surface-500">Notes</p>
-                      <textarea className="input text-sm mt-0.5" rows={2} value={editSubForm.notes} onChange={e => setEditSubForm({...editSubForm, notes: e.target.value})} />
+                      <p className="text-xs text-surface-500">Registration No. (Notes)</p>
+                      <textarea className="input text-sm mt-0.5" rows={2} placeholder="Enter customer registration number" value={editSubForm.notes} onChange={e => setEditSubForm({...editSubForm, notes: e.target.value})} />
                     </div>
                   ) : sd.notes && (
                     <div>
-                      <p className="text-xs text-surface-500">Notes</p>
+                      <p className="text-xs text-surface-500">Registration No. (Notes)</p>
                       <p className="text-sm text-surface-700 dark:text-surface-300">{sd.notes}</p>
                     </div>
                   )}
@@ -1475,8 +1475,9 @@ export default function ISP() {
                 </div>
               </div>
               <div>
-                <label className="label">Notes</label>
-                <textarea className="input" rows={2} value={subForm.notes} onChange={e => setSubForm({...subForm, notes: e.target.value})} />
+                <label className="label">Registration No. (Notes)</label>
+                <textarea className="input" rows={2} placeholder="Enter customer registration number (used as ISP number)" value={subForm.notes} onChange={e => setSubForm({...subForm, notes: e.target.value})} />
+                <p className="mt-1 text-[11px] text-surface-500">Numbers from this field will be used as the ISP number.</p>
               </div>
               {customerSubs.length > 0 && (
                 <div className="rounded-lg border border-surface-200 bg-surface-50 p-3 dark:border-surface-700 dark:bg-surface-800">

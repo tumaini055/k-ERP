@@ -101,12 +101,18 @@ router.get('/subscribers', checkPermission('isp', 'canView'), async (req: AuthRe
 
 router.post('/subscribers', checkPermission('isp', 'canCreate'), async (req: AuthRequest, res: Response) => {
   try {
+    const rawNotes = String(req.body?.notes ?? '').trim();
+    const noteDigits = (rawNotes.match(/\d+/g) || []).join('');
+    const providedCode = String(req.body?.subscriber_code ?? '').trim();
+    const subscriber_code = providedCode || (noteDigits ? `ISP-${noteDigits}` : `ISP-${Date.now().toString().slice(-6)}`);
+
     const { data, error } = await supabase
       .from('isp_subscribers')
       .insert({
         ...req.body,
+        notes: rawNotes || null,
         company_id: req.user!.company_id,
-        subscriber_code: `ISP-${Date.now().toString().slice(-6)}`,
+        subscriber_code,
       })
       .select('*')
       .single();
@@ -120,9 +126,19 @@ router.post('/subscribers', checkPermission('isp', 'canCreate'), async (req: Aut
 
 router.put('/subscribers/:id', checkPermission('isp', 'canEdit'), async (req: AuthRequest, res: Response) => {
   try {
+    const payload: any = { ...req.body, updated_at: new Date().toISOString() };
+    if (payload.notes !== undefined) {
+      const rawNotes = String(payload.notes ?? '').trim();
+      payload.notes = rawNotes || null;
+      if (!payload.subscriber_code) {
+        const noteDigits = (rawNotes.match(/\d+/g) || []).join('');
+        if (noteDigits) payload.subscriber_code = `ISP-${noteDigits}`;
+      }
+    }
+
     const { data, error } = await supabase
       .from('isp_subscribers')
-      .update({ ...req.body, updated_at: new Date().toISOString() })
+      .update(payload)
       .eq('id', req.params.id)
       .select('*, package:isp_packages!isp_subscribers_package_id_fkey(name, price)')
       .single();
