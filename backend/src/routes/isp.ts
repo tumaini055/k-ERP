@@ -690,7 +690,7 @@ export async function sendIspExpirySmsNotifications(opts?: { force?: boolean; wi
 router.get('/expiry-alert-summary', checkPermission('isp', 'canView'), async (req: AuthRequest, res: Response) => {
   try {
     const withinDays = Math.max(0, Number(req.query.within_days ?? 7));
-    const summary = await getIspExpirySummary(req.user!.company_id, withinDays);
+    const summary = await getIspExpirySummary(req.user!.company_id!, withinDays);
     res.json({ data: { within_days: withinDays, total: summary.length, expired: summary.filter((s: any) => s.status === 'expired').length, expiring: summary.filter((s: any) => s.status === 'expiring').length, items: summary } });
   } catch (error: any) {
     res.status(500).json({ error: error?.message || 'Failed to fetch expiry summary' });

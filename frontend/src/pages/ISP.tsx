@@ -547,6 +547,23 @@ export default function ISP() {
               </div>
             )}
           </div>
+          <button
+            onClick={async () => {
+              try {
+                const res = await dataService.sendISPExpirySms({ within_days: 7, force: true });
+                const r = res?.data?.results?.[0];
+                if (r?.sent > 0) toast.success(`Expiry SMS sent (${r.sent})`);
+                else if (r?.skipped) toast.error(`Expiry SMS skipped: ${String(r.skipped).replace(/_/g,' ')}`);
+                else toast.success('Expiry SMS check completed');
+              } catch (e: any) {
+                toast.error(e?.response?.data?.error || 'Failed to send expiry SMS');
+              }
+            }}
+            className="btn-secondary"
+            title="Send expired/expiring package SMS to CEO & Managing Director"
+          >
+            <Bell size={16} className="mr-1" /> Expiry SMS
+          </button>
           <button onClick={() => setShowBulkSms(true)} className="btn-secondary">
             <MessageSquare size={16} className="mr-1" /> Bulk SMS
           </button>

@@ -15,9 +15,26 @@
         }
     ],
     "routes": [
-        { "src": "/api/(.*)", "dest": "/backend/src/index.ts" },
-        { "src": "/uploads/(.*)", "dest": "/backend/src/index.ts" },
-        { "handle": "filesystem" },
-        { "src": "/(.*)", "dest": "/index.html" }
+        {
+            "src": "/api/(.*)",
+            "dest": "/backend/src/index.ts"
+        },
+        {
+            "src": "/uploads/(.*)",
+            "dest": "/backend/src/index.ts"
+        },
+        {
+            "handle": "filesystem"
+        },
+        {
+            "src": "/(.*)",
+            "dest": "/index.html"
+        }
+    ],
+    "crons": [
+        {
+            "path": "/api/cron/isp-expiry-sms",
+            "schedule": "0 6 * * *"
+        }
     ]
 }

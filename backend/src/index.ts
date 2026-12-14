@@ -103,6 +103,23 @@ app.get(`${apiPrefix}/health`, (_req, res) => {
   });
 });
 
+app.get(`${apiPrefix}/cron/isp-expiry-sms`, async (req: any, res) => {
+  try {
+    const auth = req.headers.authorization;
+    const secret = process.env.CRON_SECRET;
+    if (secret && auth !== `Bearer ${secret}`) {
+      res.status(401).json({ error: 'Unauthorized' });
+      return;
+    }
+    const force = String(req.query.force || 'false') === 'true';
+    const withinDays = Number(req.query.within_days || 7);
+    const result = await sendIspExpirySmsNotifications({ withinDays, force });
+    res.json({ ok: true, ...result });
+  } catch (error: any) {
+    res.status(500).json({ error: error?.message || 'Failed to run ISP expiry SMS cron' });
+  }
+});
+
 app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   console.error('Unhandled error:', err);
   res.status(500).json({

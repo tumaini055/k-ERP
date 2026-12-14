@@ -491,6 +491,14 @@ export const dataService = {
     const { data } = await api.post('/isp/send-bulk-sms', body);
     return data;
   },
+  async getISPExpiryAlertSummary(within_days = 7) {
+    const { data } = await api.get('/isp/expiry-alert-summary', { params: { within_days } });
+    return data;
+  },
+  async sendISPExpirySms(body?: { within_days?: number; force?: boolean }) {
+    const { data } = await api.post('/isp/send-expiry-sms', body || { within_days: 7, force: true });
+    return data;
+  },
   async downloadISPBillingPdf(billingId: string) {
     try {
       const token = localStorage.getItem('token');
