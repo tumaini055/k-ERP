@@ -53,16 +53,15 @@ export default function Login() {
   };
 
   return (
-    <div className="relative flex min-h-screen min-h-dvh overflow-y-auto bg-gradient-to-br from-primary-950 via-primary-900 to-blue-950">
+    <div className="relative flex min-h-dvh items-center justify-center overflow-x-hidden overflow-y-auto bg-gradient-to-br from-primary-950 via-primary-900 to-blue-950 px-4 py-8 sm:py-12">
       {/* Decorative background elements */}
-      <div className="pointer-events-none absolute inset-0">
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="absolute -left-32 -top-32 h-96 w-96 rounded-full bg-primary-500/10 blur-3xl" />
         <div className="absolute -bottom-32 -right-32 h-96 w-96 rounded-full bg-blue-500/10 blur-3xl" />
         <div className="absolute left-1/2 top-1/3 h-64 w-64 -translate-x-1/2 rounded-full bg-accent-500/5 blur-3xl" />
       </div>
 
-      <div className="relative flex w-full items-center justify-center px-4 py-8 sm:py-12">
-        <div className="w-full max-w-md">
+      <div className="relative my-auto w-full max-w-md">
           <div className="mb-10 text-center">
             <div className="mx-auto mb-5 flex h-24 w-24 items-center justify-center rounded-2xl bg-white/[0.08] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.1)] backdrop-blur-sm p-3 ring-1 ring-white/10">
               <img src="/logo.png" alt="K-CONNECT" className="h-full w-full object-contain drop-shadow-lg" />
@@ -206,7 +205,6 @@ export default function Login() {
           <p className="mt-8 text-center text-xs font-medium text-primary-300/60">
             &copy; {new Date().getFullYear()} K-CONNECT TECHNOLOGIES. All rights reserved.
           </p>
-        </div>
       </div>
     </div>
   );
