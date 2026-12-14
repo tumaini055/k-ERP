@@ -49,14 +49,14 @@ export default function Sidebar({ mobileOpen, onClose, collapsed, onToggleCollap
   return (
     <>
       {mobileOpen && (
-        <div className="fixed inset-0 z-40 bg-black/50 backdrop-blur-[1px] lg:hidden" onClick={onClose} />
+        <div className="fixed inset-0 z-40 bg-surface-900/35 lg:hidden" onClick={onClose} />
       )}
       <aside
         className={cn(
-          'fixed left-0 top-0 z-50 flex h-dvh flex-col border-r border-surface-200 bg-white pt-[env(safe-area-inset-top)] transition-all duration-300 dark:border-surface-700 dark:bg-surface-800',
-          collapsedRail ? 'w-16' : 'w-[min(18rem,calc(100vw-3.5rem))] sm:w-64',
-          'max-lg:transition-transform max-lg:duration-300',
-          mobileOpen ? 'max-lg:translate-x-0' : 'max-lg:-translate-x-full'
+          'fixed inset-y-0 left-0 z-50 flex h-dvh flex-col border-r border-surface-200 bg-white shadow-xl pt-[env(safe-area-inset-top)] transition-transform duration-300 dark:border-surface-700 dark:bg-surface-800',
+          collapsedRail ? 'lg:w-16' : 'lg:w-64',
+          'w-[min(18rem,calc(100vw-3.25rem))] sm:w-72',
+          mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         )}
       >
       <div className={cn('flex h-16 items-center overflow-hidden border-b border-surface-200 px-3 dark:border-surface-700', collapsedRail ? 'justify-center' : 'justify-between')}>

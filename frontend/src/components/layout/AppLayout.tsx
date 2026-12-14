@@ -35,7 +35,7 @@ export default function AppLayout() {
   }
 
   return (
-    <div className="flex min-h-dvh overflow-hidden bg-surface-50 dark:bg-surface-900">
+    <div className="flex min-h-dvh overflow-x-hidden bg-surface-50 dark:bg-surface-900">
       <Sidebar
         mobileOpen={mobileSidebarOpen}
         onClose={() => setMobileSidebarOpen(false)}
